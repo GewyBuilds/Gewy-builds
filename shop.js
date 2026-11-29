@@ -71,7 +71,7 @@ const DICT = {
     aboutHowText: '1. Pick a product, or send a custom request.\n2. Choose how you want to get it and how you pay.\n3. I print it and message you when it is ready.',
     lowStock: 'Low stock', backSoon: 'Back soon', outNote: 'This one is sold out right now. It will be back soon.',
     share: 'Share', linkCopied: 'Link copied', qty: 'Quantity',
-    preorder: 'Pre-order', yourImage: 'Your image', bundlesT: 'Bundles', productsT: 'Products', noBundles: 'No bundles yet', searchP: 'Search products…', noMatch: 'Nothing found', includes: 'Includes', youPay: 'You pay', payNote: 'Price for your item with your own design and colors (× the quantity you choose).', imageHint: 'Add a picture to print on it (a logo, a drawing, a photo).', imageNeeded: 'Please add an image', preorderHint: 'Want it when it is back? Send a pre-order request. I will confirm the price and when it will be ready. You pay nothing until you approve.', preorderSent: 'Pre-order sent!', needAccount: 'Please log in or create an account to pre-order.',
+    preorder: 'Pre-order', yourImage: 'Your image', phoneBad: 'Please enter a valid mobile number, e.g. 69XXXXXXXX (or with +country code).', bundlesT: 'Bundles', productsT: 'Products', noBundles: 'No bundles yet', searchP: 'Search products…', noMatch: 'Nothing found', includes: 'Includes', youPay: 'You pay', payNote: 'Price for your item with your own design and colors (× the quantity you choose).', imageHint: 'Add a picture to print on it (a logo, a drawing, a photo).', imageNeeded: 'Please add an image', preorderHint: 'Want it when it is back? Send a pre-order request. I will confirm the price and when it will be ready. You pay nothing until you approve.', preorderSent: 'Pre-order sent!', needAccount: 'Please log in or create an account to pre-order.',
     cartOut: 'Out of stock · back soon', cartBack: 'Back in stock!', cartAddAgain: 'Add to cart', cartNothing: 'Nothing available to buy right now.',
     soldWhile: 'Sorry, these just sold out: {n}. They moved to the bottom of your cart.', priceChanged: 'Some prices changed. Please check your order and try again.', gone: 'Not available anymore',
     account: 'Account', accOptional: 'An account is optional. You can always order as a guest.', accWhy: 'With an account you see your orders and requests on any phone, and you can pre-order sold-out items.',
@@ -143,7 +143,7 @@ const DICT = {
     aboutHowText: '1. Διάλεξε προϊόν ή στείλε αίτημα custom.\n2. Επίλεξε πώς θες να το παραλάβεις και πώς θα πληρώσεις.\n3. Το τυπώνω και σου στέλνω μήνυμα όταν είναι έτοιμο.',
     lowStock: 'Λίγα τεμάχια', backSoon: 'Σύντομα ξανά', outNote: 'Αυτό έχει εξαντληθεί αυτή τη στιγμή. Θα επανέλθει σύντομα.',
     share: 'Κοινοποίηση', linkCopied: 'Ο σύνδεσμος αντιγράφηκε', qty: 'Ποσότητα',
-    preorder: 'Προπαραγγελία', yourImage: 'Η εικόνα σου', bundlesT: 'Πακέτα', productsT: 'Προϊόντα', noBundles: 'Δεν υπάρχουν πακέτα ακόμα', searchP: 'Αναζήτηση προϊόντων…', noMatch: 'Δεν βρέθηκε τίποτα', includes: 'Περιλαμβάνει', youPay: 'Πληρώνεις', payNote: 'Η τιμή για το αντικείμενό σου με το δικό σου σχέδιο και χρώματα (× η ποσότητα που διαλέγεις).', imageHint: 'Πρόσθεσε μια εικόνα για να τυπωθεί (λογότυπο, σχέδιο, φωτογραφία).', imageNeeded: 'Πρόσθεσε μια εικόνα', preorderHint: 'Το θες όταν επανέλθει; Στείλε αίτημα προπαραγγελίας. Θα επιβεβαιώσω την τιμή και πότε θα είναι έτοιμο. Δεν πληρώνεις τίποτα μέχρι να εγκρίνεις.', preorderSent: 'Η προπαραγγελία στάλθηκε!', needAccount: 'Συνδέσου ή φτιάξε λογαριασμό για να κάνεις προπαραγγελία.',
+    preorder: 'Προπαραγγελία', yourImage: 'Η εικόνα σου', phoneBad: 'Βάλε ένα σωστό κινητό, π.χ. 69XXXXXXXX (ή με +κωδικό χώρας).', bundlesT: 'Πακέτα', productsT: 'Προϊόντα', noBundles: 'Δεν υπάρχουν πακέτα ακόμα', searchP: 'Αναζήτηση προϊόντων…', noMatch: 'Δεν βρέθηκε τίποτα', includes: 'Περιλαμβάνει', youPay: 'Πληρώνεις', payNote: 'Η τιμή για το αντικείμενό σου με το δικό σου σχέδιο και χρώματα (× η ποσότητα που διαλέγεις).', imageHint: 'Πρόσθεσε μια εικόνα για να τυπωθεί (λογότυπο, σχέδιο, φωτογραφία).', imageNeeded: 'Πρόσθεσε μια εικόνα', preorderHint: 'Το θες όταν επανέλθει; Στείλε αίτημα προπαραγγελίας. Θα επιβεβαιώσω την τιμή και πότε θα είναι έτοιμο. Δεν πληρώνεις τίποτα μέχρι να εγκρίνεις.', preorderSent: 'Η προπαραγγελία στάλθηκε!', needAccount: 'Συνδέσου ή φτιάξε λογαριασμό για να κάνεις προπαραγγελία.',
     cartOut: 'Εξαντλήθηκε · σύντομα ξανά', cartBack: 'Ξαναβρέθηκε σε απόθεμα!', cartAddAgain: 'Προσθήκη στο καλάθι', cartNothing: 'Δεν υπάρχει κάτι διαθέσιμο για αγορά αυτή τη στιγμή.',
     soldWhile: 'Λυπάμαι, μόλις εξαντλήθηκαν: {n}. Μεταφέρθηκαν στο κάτω μέρος του καλαθιού σου.', priceChanged: 'Κάποιες τιμές άλλαξαν. Έλεγξε την παραγγελία σου και δοκίμασε ξανά.', gone: 'Δεν είναι πια διαθέσιμο',
     account: 'Λογαριασμός', accOptional: 'Ο λογαριασμός είναι προαιρετικός. Μπορείς πάντα να παραγγείλεις ως επισκέπτης.', accWhy: 'Με λογαριασμό βλέπεις τις παραγγελίες και τα αιτήματά σου από οποιοδήποτε κινητό και μπορείς να κάνεις προπαραγγελία σε εξαντλημένα.',
@@ -173,6 +173,12 @@ const profile = () => JSON.parse(localStorage.getItem('gewy:profile') || '{}');
 const seenKey = (id) => 'gewy:seen:' + id;
 const isUnread = (r) => r.lastFrom === 'admin' && (r.updatedAt || 0) > +(localStorage.getItem(seenKey(r.id)) || 0);
 const digits = (s) => String(s || '').replace(/\D/g, '');
+const validPhone = (raw) => {
+  const r = String(raw || '').trim(), d = digits(r);
+  if (/^(\+|00)/.test(r) && !/^(\+|00)30/.test(r)) return d.replace(/^00/, '').length >= 8 && d.replace(/^00/, '').length <= 15;
+  const g = d.replace(/^(0030|30)/, '');
+  return /^69\d{8}$/.test(g);
+};
 const activeCart = () => S.cart.filter((i) => !i.parked);
 const cartCount = () => activeCart().reduce((n, i) => n + i.qty, 0);
 const cartTotal = () => activeCart().reduce((n, i) => n + i.qty * i.price, 0);
@@ -298,6 +304,17 @@ function viewShop() {
   return h;
 }
 
+const DIMCSS = '.dimslide{position:relative;flex:0 0 100%;scroll-snap-align:center;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:var(--bg3)}.dimslide>img{width:100%;height:100%;object-fit:cover;display:block}.dl{position:absolute;pointer-events:none;filter:drop-shadow(0 0 2px rgba(0,0,0,.9))}.dl.h{height:12px;margin-top:-6px;border-left:2px solid #fff;border-right:2px solid #fff}.dl.h::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid #fff}.dl.v{width:12px;margin-left:-6px;border-top:2px solid #fff;border-bottom:2px solid #fff}.dl.v::after{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:2px solid #fff}.dp{position:absolute;transform:translate(-50%,-50%);background:rgba(0,0,0,.7);color:#fff;font:700 13px/1 system-ui,sans-serif;padding:5px 9px;border-radius:999px;pointer-events:none;white-space:nowrap}';
+{ const st = document.createElement('style'); st.textContent = DIMCSS; document.head.appendChild(st); }
+const dimN = (v, d) => (v === '' || v == null || !Number.isFinite(+v) ? d : +v);
+const dimHtml = (src, d) => {
+  const x1 = dimN(d.x1, 15), x2 = dimN(d.x2, 85), wy = dimN(d.wy, 92), y1 = dimN(d.y1, 15), y2 = dimN(d.y2, 85), hx = dimN(d.hx, 92);
+  return `<div class="dimslide"><img src="${esc(src)}" alt="">`
+    + (+d.w ? `<div class="dl h" style="left:${x1}%;width:${Math.max(x2 - x1, 1)}%;top:${wy}%"></div><div class="dp" style="left:${(x1 + x2) / 2}%;top:${wy > 85 ? wy - 6 : wy + 6}%">${+d.w} mm</div>` : '')
+    + (+d.h ? `<div class="dl v" style="top:${y1}%;height:${Math.max(y2 - y1, 1)}%;left:${hx}%"></div><div class="dp" style="left:${hx > 65 ? hx - 11 : hx + 11}%;top:${(y1 + y2) / 2}%">${+d.h} mm</div>` : '')
+    + (+d.d ? `<div class="dp" style="left:24%;top:7%">Depth ${+d.d} mm</div>` : '')
+    + '</div>';
+};
 const isEl = (x) => /[\u0370-\u03ff\u1f00-\u1fff]/.test(x || '');
 const TRM = new Map(), TRBAD = new Set();
 const trHash = (x) => { let h = 5381; for (const c of String(x)) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
@@ -398,7 +415,7 @@ function openProduct(id) {
     const imgs = c && c.images && c.images.length ? c.images : p.images || [];
     s.el.innerHTML = `
     <div class="hd"><div class="ttl">${esc(loc(p, 'name'))}</div><button class="xbtn" data-close>✕</button></div>
-    ${imgs.length ? `<div class="gal">${imgs.map((u) => `<img src="${esc(u)}" alt="" data-zoom>`).join('')}</div>` : ''}
+    ${imgs.length ? `<div class="gal">${imgs.map((u) => `<img src="${esc(u)}" alt="" data-zoom>`).join('')}${p.dims && (+p.dims.w || +p.dims.h || +p.dims.d) ? dimHtml(imgs[Math.min(+p.dims.img || 0, imgs.length - 1)], p.dims) : ''}</div>` : ''}
     <div class="row between" style="margin-top:12px"><div class="mono" style="font-size:22px;color:var(--acc2);font-weight:800">${priceHtml(p)}${wasPrice(p) ? ` <span class="chip acc">−${pctOff(p)}%</span>` : ''}</div>${out ? `<span class="chip bad">${esc(t('soldOut'))}</span>` : low ? `<span class="chip warn">${esc(t('lowStock'))}</span>` : ''}</div>
     ${p.bundle ? `<div class="card" style="margin-top:10px"><b>🎁 ${esc(t('includes'))}</b><ul style="margin:6px 0 0;padding-left:20px">${bunNames(p).map((n) => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}
     ${loc(p, 'description') ? `<p style="white-space:pre-wrap">${esc(loc(p, 'description'))}</p>` : ''}
@@ -486,7 +503,8 @@ function openPreorder(p, o) {
     if (reqToday() >= MAX_REQ_DAY) return toast(t('reqLimit', { n: MAX_REQ_DAY }), 4500);
     if (!area) return toast(t('areaNeeded'));
     if (!$('#agree', s.el).checked) return toast(t('agreeNeeded'));
-    if (!name || digits(phone).length < 6) return toast(t('fillRequired'));
+    if (!name || !phone) return toast(t('fillRequired'));
+      if (!validPhone(phone)) return toast(t('phoneBad'), 5000);
     b.disabled = true;
     try {
       const now = Date.now();
@@ -714,7 +732,8 @@ function openCheckout({ items, requestId = null, fromCart = false }) {
       const area = $('#cArea', s.el).value;
       if (!area) return toast(t('areaNeeded'));
       if (!$('#agree', s.el).checked) return toast(t('agreeNeeded'));
-      if (!name || digits(phone).length < 6) return toast(t('fillRequired'));
+      if (!name || !phone) return toast(t('fillRequired'));
+      if (!validPhone(phone)) return toast(t('phoneBad'), 5000);
       if (delivery !== 'meetup' && !address) return toast(t('needAddress'));
       if (delivery === 'boxnow' && !$('#phoneOk', s.el).checked) return toast(t('phoneNeeded'));
       b.disabled = true;
@@ -958,7 +977,8 @@ function openNewRequest() {
       if (!colors.length) return toast(t('colorsNeeded'));
       if (!$('#own', s.el).checked) return toast(t('ownNeeded'));
       if (!$('#agree', s.el).checked) return toast(t('agreeNeeded'));
-      if (!name || digits(phone).length < 6) return toast(t('fillRequired'));
+      if (!name || !phone) return toast(t('fillRequired'));
+      if (!validPhone(phone)) return toast(t('phoneBad'), 5000);
       b.disabled = true; b.textContent = t('sending');
       try {
         const refImages = [];
@@ -1250,3 +1270,4 @@ async function loadCatalog(force) {
   setInterval(() => { if (!document.hidden) B.heartbeat({ area: profile().area || '' }); }, 60 * 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) B.heartbeat({ area: profile().area || '' }); });
 })();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
