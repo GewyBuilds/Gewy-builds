@@ -71,7 +71,7 @@ const DICT = {
     aboutHowText: '1. Pick a product, or send a custom request.\n2. Choose how you want to get it and how you pay.\n3. I print it and message you when it is ready.',
     lowStock: 'Low stock', backSoon: 'Back soon', outNote: 'This one is sold out right now. It will be back soon.',
     share: 'Share', linkCopied: 'Link copied', qty: 'Quantity',
-    preorder: 'Pre-order', yourImage: 'Your image', phoneBad: 'Please enter a valid mobile number, e.g. 69XXXXXXXX (or with +country code).', bundlesT: 'Bundles', productsT: 'Products', noBundles: 'No bundles yet', searchP: 'Search products…', noMatch: 'Nothing found', includes: 'Includes', youPay: 'You pay', payNote: 'Price for your item with your own design and colors (× the quantity you choose).', imageHint: 'Add a picture to print on it (a logo, a drawing, a photo).', imageNeeded: 'Please add an image', preorderHint: 'Want it when it is back? Send a pre-order request. I will confirm the price and when it will be ready. You pay nothing until you approve.', preorderSent: 'Pre-order sent!', needAccount: 'Please log in or create an account to pre-order.',
+    preorder: 'Pre-order', yourImage: 'Your image', addNumber: 'Add number', addNumberHint: 'Add a mobile number you can answer on Viber or WhatsApp.', cont: 'Continue', isYourNumber: 'Are you sure this is your number?', numberWrongHint: 'We will message you about your order on this number. If it is wrong, tap Fix it.', yesMine: 'Yes, this is my number', fixIt: 'Fix it', maxNumbers: 'You can save up to 3 numbers.', myNumbers: 'My numbers', myNumbersHint: 'Save up to 3 numbers. You pick one when you order.', noNumbers: 'No saved numbers yet.', phoneBad: 'Please enter a valid mobile number, e.g. 69XXXXXXXX (or with +country code).', bundlesT: 'Bundles', productsT: 'Products', noBundles: 'No bundles yet', searchP: 'Search products…', noMatch: 'Nothing found', includes: 'Includes', youPay: 'You pay', payNote: 'Price for your item with your own design and colors (× the quantity you choose).', imageHint: 'Add a picture to print on it (a logo, a drawing, a photo).', imageNeeded: 'Please add an image', preorderHint: 'Want it when it is back? Send a pre-order request. I will confirm the price and when it will be ready. You pay nothing until you approve.', preorderSent: 'Pre-order sent!', needAccount: 'Please log in or create an account to pre-order.',
     cartOut: 'Out of stock · back soon', cartBack: 'Back in stock!', cartAddAgain: 'Add to cart', cartNothing: 'Nothing available to buy right now.',
     soldWhile: 'Sorry, these just sold out: {n}. They moved to the bottom of your cart.', priceChanged: 'Some prices changed. Please check your order and try again.', gone: 'Not available anymore',
     account: 'Account', accOptional: 'An account is optional. You can always order as a guest.', accWhy: 'With an account you see your orders and requests on any phone, and you can pre-order sold-out items.',
@@ -143,7 +143,7 @@ const DICT = {
     aboutHowText: '1. Διάλεξε προϊόν ή στείλε αίτημα custom.\n2. Επίλεξε πώς θες να το παραλάβεις και πώς θα πληρώσεις.\n3. Το τυπώνω και σου στέλνω μήνυμα όταν είναι έτοιμο.',
     lowStock: 'Λίγα τεμάχια', backSoon: 'Σύντομα ξανά', outNote: 'Αυτό έχει εξαντληθεί αυτή τη στιγμή. Θα επανέλθει σύντομα.',
     share: 'Κοινοποίηση', linkCopied: 'Ο σύνδεσμος αντιγράφηκε', qty: 'Ποσότητα',
-    preorder: 'Προπαραγγελία', yourImage: 'Η εικόνα σου', phoneBad: 'Βάλε ένα σωστό κινητό, π.χ. 69XXXXXXXX (ή με +κωδικό χώρας).', bundlesT: 'Πακέτα', productsT: 'Προϊόντα', noBundles: 'Δεν υπάρχουν πακέτα ακόμα', searchP: 'Αναζήτηση προϊόντων…', noMatch: 'Δεν βρέθηκε τίποτα', includes: 'Περιλαμβάνει', youPay: 'Πληρώνεις', payNote: 'Η τιμή για το αντικείμενό σου με το δικό σου σχέδιο και χρώματα (× η ποσότητα που διαλέγεις).', imageHint: 'Πρόσθεσε μια εικόνα για να τυπωθεί (λογότυπο, σχέδιο, φωτογραφία).', imageNeeded: 'Πρόσθεσε μια εικόνα', preorderHint: 'Το θες όταν επανέλθει; Στείλε αίτημα προπαραγγελίας. Θα επιβεβαιώσω την τιμή και πότε θα είναι έτοιμο. Δεν πληρώνεις τίποτα μέχρι να εγκρίνεις.', preorderSent: 'Η προπαραγγελία στάλθηκε!', needAccount: 'Συνδέσου ή φτιάξε λογαριασμό για να κάνεις προπαραγγελία.',
+    preorder: 'Προπαραγγελία', yourImage: 'Η εικόνα σου', addNumber: 'Προσθήκη αριθμού', addNumberHint: 'Πρόσθεσε ένα κινητό που απαντάς σε Viber ή WhatsApp.', cont: 'Συνέχεια', isYourNumber: 'Είσαι σίγουρος ότι αυτός είναι ο αριθμός σου;', numberWrongHint: 'Θα σου στέλνουμε μηνύματα για την παραγγελία σε αυτόν τον αριθμό. Αν είναι λάθος, πάτα Διόρθωση.', yesMine: 'Ναι, είναι ο αριθμός μου', fixIt: 'Διόρθωση', maxNumbers: 'Μπορείς να αποθηκεύσεις έως 3 αριθμούς.', myNumbers: 'Οι αριθμοί μου', myNumbersHint: 'Αποθήκευσε έως 3 αριθμούς. Διαλέγεις έναν όταν παραγγέλνεις.', noNumbers: 'Δεν έχεις αποθηκευμένους αριθμούς.', phoneBad: 'Βάλε ένα σωστό κινητό, π.χ. 69XXXXXXXX (ή με +κωδικό χώρας).', bundlesT: 'Πακέτα', productsT: 'Προϊόντα', noBundles: 'Δεν υπάρχουν πακέτα ακόμα', searchP: 'Αναζήτηση προϊόντων…', noMatch: 'Δεν βρέθηκε τίποτα', includes: 'Περιλαμβάνει', youPay: 'Πληρώνεις', payNote: 'Η τιμή για το αντικείμενό σου με το δικό σου σχέδιο και χρώματα (× η ποσότητα που διαλέγεις).', imageHint: 'Πρόσθεσε μια εικόνα για να τυπωθεί (λογότυπο, σχέδιο, φωτογραφία).', imageNeeded: 'Πρόσθεσε μια εικόνα', preorderHint: 'Το θες όταν επανέλθει; Στείλε αίτημα προπαραγγελίας. Θα επιβεβαιώσω την τιμή και πότε θα είναι έτοιμο. Δεν πληρώνεις τίποτα μέχρι να εγκρίνεις.', preorderSent: 'Η προπαραγγελία στάλθηκε!', needAccount: 'Συνδέσου ή φτιάξε λογαριασμό για να κάνεις προπαραγγελία.',
     cartOut: 'Εξαντλήθηκε · σύντομα ξανά', cartBack: 'Ξαναβρέθηκε σε απόθεμα!', cartAddAgain: 'Προσθήκη στο καλάθι', cartNothing: 'Δεν υπάρχει κάτι διαθέσιμο για αγορά αυτή τη στιγμή.',
     soldWhile: 'Λυπάμαι, μόλις εξαντλήθηκαν: {n}. Μεταφέρθηκαν στο κάτω μέρος του καλαθιού σου.', priceChanged: 'Κάποιες τιμές άλλαξαν. Έλεγξε την παραγγελία σου και δοκίμασε ξανά.', gone: 'Δεν είναι πια διαθέσιμο',
     account: 'Λογαριασμός', accOptional: 'Ο λογαριασμός είναι προαιρετικός. Μπορείς πάντα να παραγγείλεις ως επισκέπτης.', accWhy: 'Με λογαριασμό βλέπεις τις παραγγελίες και τα αιτήματά σου από οποιοδήποτε κινητό και μπορείς να κάνεις προπαραγγελία σε εξαντλημένα.',
@@ -179,6 +179,48 @@ const validPhone = (raw) => {
   const g = d.replace(/^(0030|30)/, '');
   return /^69\d{8}$/.test(g);
 };
+const getPhones = () => { const a = profile().phones; return Array.isArray(a) ? a.filter((x) => typeof x === 'string').slice(0, 3) : []; };
+const setPhones = (a) => localStorage.setItem('gewy:profile', JSON.stringify({ ...profile(), phones: a.slice(0, 3) }));
+const phoneChips = (forId, cur) => {
+  const a = getPhones();
+  return `<div class="chips" data-phones="${forId}" style="margin-bottom:8px">${a.map((n) => `<button type="button" class="pill${n === cur ? ' on' : ''}" data-act="usePhone" data-for="${forId}" data-n="${esc(n)}">📞 ${esc(n)}</button>`).join('')}${a.length < 3 ? `<button type="button" class="pill" data-act="addPhone" data-for="${forId}">＋ ${esc(t('addNumber'))}</button>` : ''}</div>`;
+};
+const refreshChips = (forId) => { const el = document.querySelector(`[data-phones="${forId}"]`), inp = document.getElementById(forId); if (el && inp) el.outerHTML = phoneChips(forId, inp.value.trim()); };
+function openAddPhone(done) {
+  const s = sheet(`<div class="hd"><div class="ttl">📞 ${esc(t('addNumber'))}</div><button class="xbtn" data-close>✕</button></div><div id="apB"></div>`);
+  const step1 = (v) => {
+    $('#apB', s.el).innerHTML = `<p class="mut">${esc(t('addNumberHint'))}</p><input class="in" id="apN" type="tel" inputmode="tel" autocomplete="tel" placeholder="69XXXXXXXX" value="${esc(v || '')}"><div class="gap"></div><button class="btn pri block" data-a="go">${esc(t('cont'))}</button>`;
+  };
+  const step2 = (n) => {
+    $('#apB', s.el).innerHTML = `<p class="mut">${esc(t('isYourNumber'))}</p><div class="card" style="text-align:center"><b class="mono" style="font-size:26px">${esc(n)}</b></div><p class="mut sm">${esc(t('numberWrongHint'))}</p><button class="btn pri block" data-a="yes" data-n="${esc(n)}">✅ ${esc(t('yesMine'))}</button><div class="gap-s"></div><button class="btn block" data-a="fix" data-n="${esc(n)}">✏️ ${esc(t('fixIt'))}</button>`;
+  };
+  step1('');
+  s.el.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-a]');
+    if (!b) return;
+    if (b.dataset.a === 'go') { const v = $('#apN', s.el).value.trim(); if (!validPhone(v)) return toast(t('phoneBad'), 5000); step2(v); }
+    if (b.dataset.a === 'fix') step1(b.dataset.n);
+    if (b.dataset.a === 'yes') {
+      const n = b.dataset.n, a = getPhones();
+      if (!a.includes(n)) { if (a.length >= 3) return toast(t('maxNumbers'), 4000); a.push(n); setPhones(a); }
+      s.close(); if (done) done(n);
+    }
+  });
+}
+function openMyNumbers() {
+  const s = sheet(`<div class="hd"><div class="ttl">⚙️ ${esc(t('myNumbers'))}</div><button class="xbtn" data-close>✕</button></div><div id="mnB"></div>`);
+  const draw = () => {
+    const a = getPhones();
+    $('#mnB', s.el).innerHTML = `<p class="mut sm">${esc(t('myNumbersHint'))}</p>${a.length ? a.map((n, i) => `<div class="card row between"><b class="mono">${esc(n)}</b><button class="btn sm" data-a="rm" data-i="${i}">✕</button></div>`).join('') : `<div class="mut">${esc(t('noNumbers'))}</div>`}<div class="gap"></div>${a.length < 3 ? `<button class="btn pri block" data-a="add">＋ ${esc(t('addNumber'))}</button>` : `<div class="mut sm" style="text-align:center">${esc(t('maxNumbers'))}</div>`}`;
+  };
+  draw();
+  s.el.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-a]');
+    if (!b) return;
+    if (b.dataset.a === 'rm') { const a = getPhones(); a.splice(+b.dataset.i, 1); setPhones(a); draw(); }
+    if (b.dataset.a === 'add') openAddPhone(draw);
+  });
+}
 const activeCart = () => S.cart.filter((i) => !i.parked);
 const cartCount = () => activeCart().reduce((n, i) => n + i.qty, 0);
 const cartTotal = () => activeCart().reduce((n, i) => n + i.qty * i.price, 0);
@@ -223,6 +265,7 @@ function shell() {
       <button class="iconbtn mono" data-act="lang" aria-label="Language" style="font-size:13px;font-weight:700">${lang === 'el' ? 'EN' : 'ΕΛ'}</button>
       <button class="iconbtn${B.account() ? ' on' : ''}" data-act="account" aria-label="${esc(t('account'))}" id="accBtn">👤</button>
       ${B.pushAvailable ? '<button class="iconbtn" data-act="bell" aria-label="Notifications" id="bellBtn">🔔</button>' : ''}
+      <button class="iconbtn" data-act="settings" aria-label="Settings">⚙️</button>
       <button class="iconbtn" data-act="cart" aria-label="Cart">🛒<span class="dot hide" id="cartDot"></span></button>
     </div></header>
     <main class="wrap pad-nav" id="main"></main>
@@ -488,7 +531,7 @@ function openPreorder(p, o) {
     <div class="two"><label class="f"><span>${esc(t('qty'))}</span><input class="in" id="pQ" type="number" min="1" max="20" value="1" inputmode="numeric"></label>
     <label class="f"><span>${esc(t('area'))} *</span><select class="in" id="pA">${areaOpts(allAreas(), prof.area)}</select></label></div>
     <label class="f"><span>${esc(t('yourName'))}</span><input class="in" id="pN" value="${esc(prof.name || '')}"></label>
-    <label class="f"><span>${esc(t('phone'))}</span><input class="in" id="pP" type="tel" value="${esc(prof.phone || '')}"></label>
+    ${phoneChips('pP', prof.phone || '')}<label class="f"><span>${esc(t('phone'))}</span><input class="in" id="pP" type="tel" value="${esc(prof.phone || '')}"></label>
     <label class="f"><span>${esc(t('note'))}</span><input class="in" id="pM"></label>
     ${agreeBox()}
     <div class="gap"></div><button class="btn pri block" data-a="send">${esc(t('preorder'))}</button>`);
@@ -668,6 +711,7 @@ function openCheckout({ items, requestId = null, fromCart = false }) {
     <label class="f"><span class="cl"><i class="ci" style="background:#2f7de1">📍</i>${esc(t('area'))} *</span><select class="in" id="cArea">${areaOpts(areasFor('deliver'), prof.area)}</select></label>
     <p class="mut sm" id="areaHint" style="margin:-6px 0 8px">${esc(t('areaHint'))}</p>
     <label class="f"><span class="cl"><i class="ci" style="background:#22a866">👤</i>${esc(t('yourName'))}</span><input class="in" id="cName" autocomplete="name" value="${esc(prof.name || '')}"></label>
+    ${phoneChips('cPhone', prof.phone || '')}
     <label class="f"><span class="cl"><i class="ci" style="background:#f0731e">📞</i>${esc(t('phone'))}</span><input class="in" id="cPhone" type="tel" autocomplete="tel" value="${esc(prof.phone || '')}" placeholder="${esc(t('phoneHint'))}"></label>
     <div class="h2 ch"><i class="ci" style="background:#8a5cf0">💬</i>${esc(t('via'))}</div>
     <div class="chips" id="viaRow">${[['whatsapp', 'viaWa'], ['viber', 'viaViber'], ['both', 'viaBoth']].map(([v, k]) => `<button type="button" class="pill${via === v ? ' on' : ''}" data-a="via" data-v="${v}">${esc(t(k))}</button>`).join('')}</div>
@@ -758,7 +802,7 @@ function openCheckout({ items, requestId = null, fromCart = false }) {
           requestId, source: 'shop', createdAt: Date.now(),
         };
         const id = await B.add('orders', order);
-        localStorage.setItem('gewy:profile', JSON.stringify({ name, phone, address, area, via }));
+        { const ph = getPhones(); if (phone && !ph.includes(phone) && validPhone(phone) && ph.length < 3) ph.push(phone); localStorage.setItem('gewy:profile', JSON.stringify({ ...profile(), name, phone, address, area, via, phones: ph })); }
         B.touchDevice({ visit: false, area });
         if (requestId) {
           await B.add('messages', { requestId, ownerUid: B.uid(), from: 'customer', text: `✅ ${t('approve')} — ${order.no}`, at: Date.now() });
@@ -945,7 +989,7 @@ function openNewRequest() {
     <div class="thumbs" id="rTh"><button class="addimg" data-a="pick">＋</button></div>
     <input type="file" id="rF" accept="image/*" multiple class="hide">
     <label class="f"><span>${esc(t('yourName'))}</span><input class="in" id="rN" value="${esc(prof.name || '')}"></label>
-    <label class="f"><span>${esc(t('phone'))}</span><input class="in" id="rP" type="tel" value="${esc(prof.phone || '')}"></label>
+    ${phoneChips('rP', prof.phone || '')}<label class="f"><span>${esc(t('phone'))}</span><input class="in" id="rP" type="tel" value="${esc(prof.phone || '')}"></label>
     ${ownBox()}
     ${agreeBox()}
     <div class="gap"></div><button class="btn pri block" data-a="send">${esc(t('sendReq'))}</button>`);
@@ -1102,6 +1146,9 @@ document.addEventListener('click', (e) => {
   if (a === 'stab') { S.shopTab = b.dataset.v; renderMain(); return; }
   if (a === 'tab') { S.tab = b.dataset.tab; renderMain(true); scrollTo(0, 0); }
   if (a === 'open') openProduct(b.dataset.id);
+  if (a === 'settings') openMyNumbers();
+  if (a === 'usePhone') { const i = document.getElementById(b.dataset.for); if (i) { i.value = b.dataset.n; refreshChips(b.dataset.for); } return; }
+  if (a === 'addPhone') { const f = b.dataset.for; openAddPhone((n) => { const i = document.getElementById(f); if (i) { i.value = n; refreshChips(f); } }); return; }
   if (a === 'cart') openCart();
   if (a === 'bell') bell();
   if (a === 'install') installApp();
