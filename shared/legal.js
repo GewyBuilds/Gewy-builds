@@ -43,6 +43,7 @@ export function termsHtml(lang, st) {
     + sec('Faults', 'If an item is faulty or arrives damaged, send us a photo and we will replace it or refund you.')
     + sec('Photos and colors', 'Colors and fine detail can differ slightly from the photos. Idea pictures are only a guide.')
     + sec('Copyright', 'When you send a design, picture or idea to print, you confirm it is yours or that you have permission to use it. We do not print protected characters, logos or designs by others without permission, and we may refuse or remove any request or content that infringes rights. You are responsible for what you upload.')
+    + sec('Product safety', 'Our 3D-printed products are intended for decorative or general use only. They are not edible and are not suitable for food contact or use by young children without supervision.')
     + sec('Reporting a copyright problem', 'If you believe something here infringes your rights, contact us (see Contact) and tell us what it is, where you saw it and that you are the rights holder. We will review it and remove it promptly where needed.')
     + sec('Using the app', 'You may use the app to browse and order. You may not copy it, resell it, get around it, attack its security or send spam. The content and code belong to the shop. The app is provided as is and, as far as the law allows, we are not liable for interruptions of the service.')
     + sec('Contact', who(st, false));
