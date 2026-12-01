@@ -19,7 +19,7 @@ const TXT = {
     morning: 'Καλημέρα', afternoon: 'Καλό απόγευμα', evening: 'Καλησπέρα', back: 'Καλώς ήρθες ξανά',
   },
 };
-const SRC = [['tiktok', '🎵'], ['instagram', '📸'], ['facebook', '👍'], ['friends', '🧑‍🤝‍🧑'], ['other', '✨']];
+const SRC = [['tiktok', ''], ['instagram', ''], ['facebook', ''], ['friends', ''], ['other', '']];
 
 export function greeting(lang, name) {
   const T = TXT[lang] || TXT.en;
@@ -27,7 +27,7 @@ export function greeting(lang, name) {
   const g = h < 5 ? T.evening : h < 12 ? T.morning : h < 18 ? T.afternoon : T.evening;
   return name ? `${g}, ${name}` : g;
 }
-export const welcomeBack = (lang, name) => `${(TXT[lang] || TXT.en).back}${name ? ', ' + name : ''} 👋`;
+export const welcomeBack = (lang, name) => `${(TXT[lang] || TXT.en).back}${name ? ', ' + name : ''}`;
 
 // steps: any of 'name', 'src', 'consent'. onFinish({ name, src }) is called when the person is done.
 export function startWelcome({ steps, getLang, setLang, openLegal, name = '', onFinish }) {
@@ -72,16 +72,16 @@ export function startWelcome({ steps, getLang, setLang, openLegal, name = '', on
     dots();
     let h = '';
     if (kind === 'name') {
-      h = `<div class="ob-emoji">👋</div><h1>${esc(t.nameH)}</h1><p>${esc(t.nameS)}</p>
+      h = `<h1>${esc(t.nameH)}</h1><p>${esc(t.nameS)}</p>
         <input class="ob-in" id="obName" maxlength="24" autocomplete="given-name" placeholder="${esc(t.namePh)}" value="${esc(S.name)}">
         <button class="ob-btn" data-ob="next" ${S.name.trim() ? '' : 'disabled'}>${esc(t.next)} →</button>
         <button class="ob-skip" data-ob="skip">${esc(t.skip)}</button>`;
     } else if (kind === 'src') {
-      h = `<div class="ob-emoji">🔍</div><h1>${esc(t.srcH(S.name.trim()))}</h1><p>${esc(t.srcS)}</p>
-        <div class="ob-grid">${SRC.map(([k, e], n) => `<button class="ob-chip${S.src === k ? ' on' : ''}" data-ob="src" data-v="${k}" style="animation-delay:${0.08 * n}s"><span>${e}</span>${esc(t.src[k])}</button>`).join('')}</div>
+      h = `<h1>${esc(t.srcH(S.name.trim()))}</h1><p>${esc(t.srcS)}</p>
+        <div class="ob-grid">${SRC.map(([k, e], n) => `<button class="ob-chip${S.src === k ? ' on' : ''}" data-ob="src" data-v="${k}" style="animation-delay:${0.08 * n}s">${esc(t.src[k])}</button>`).join('')}</div>
         <button class="ob-skip" data-ob="skip">${esc(t.skip)}</button>`;
     } else {
-      h = `<div class="ob-emoji">📜</div><h1>${esc(t.consH)}</h1><p>${esc(t.consS)}</p>
+      h = `<h1>${esc(t.consH)}</h1><p>${esc(t.consS)}</p>
         <div class="ob-links"><button data-ob="legal" data-v="terms">${esc(t.terms)}</button><button data-ob="legal" data-v="privacy">${esc(t.privacy)}</button></div>
         <button class="ob-btn" data-ob="accept">${esc(t.accept)} ✓</button>`;
     }

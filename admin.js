@@ -1,6 +1,6 @@
 import * as B from './shared/backend.js';
 import { HANDOFF_DEF, COURIER_DEF, parseAreas } from './shared/areas.js';
-import { $, $$, esc, eur, toast, sheet, ago, copy, monthKey, fmtDay, waNumber, getTheme, setTheme, themeIcon, rid } from './shared/ui.js';
+import { $, $$, esc, eur, toast, sheet, ago, copy, monthKey, fmtDay, waNumber, getTheme, setTheme, themeIcon, icon, rid } from './shared/ui.js';
 import { filamentsOf, optionsOf, stockOf, wasPrice, pctOff, fidsOf } from './shared/stock.js';
 
 const CFG = globalThis.GEWY_CONFIG || {};
@@ -25,11 +25,11 @@ const owed = (o) => (o.payStatus === 'paid' ? 0 : o.payStatus === 'deposit' ? Ma
 function frame(title, body, { back = true } = {}) {
   $('#app').innerHTML = `
     <header class="top"><div class="wrap">
-      ${back ? '<button class="iconbtn" data-act="home" aria-label="Back">←</button>' : ''}
+      ${back ? `<button class="iconbtn" data-act="home" aria-label="Back">${icon('back')}</button>` : ''}
       <div class="logo grow">${back ? '' : '<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="17" width="18" height="3" rx="1.5" fill="currentColor" opacity=".35"/><rect x="3" y="12" width="18" height="3" rx="1.5" fill="currentColor" opacity=".6"/><rect x="3" y="7" width="18" height="3" rx="1.5" fill="currentColor" opacity=".85"/><rect x="3" y="2" width="18" height="3" rx="1.5" style="fill:var(--acc)"/></svg>'}<span>${back ? esc(title) : 'GEWY <b>ADMIN</b>'}</span></div>
       ${B.mode === 'demo' ? '<span class="chip blue">DEMO</span>' : ''}
       <button class="iconbtn" data-act="theme" aria-label="Light or dark">${themeIcon()}</button>
-      <button class="iconbtn" data-act="go" data-v="settings" aria-label="Settings">⚙️</button>
+      <button class="iconbtn" data-act="go" data-v="settings" aria-label="Settings">${icon('gear')}</button>
     </div></header>
     <main class="wrap" style="padding-bottom:60px">${body}</main>`;
 }
@@ -45,7 +45,7 @@ function renderLogin() {
   $('#app').innerHTML = `<main class="wrap" style="padding-top:12vh">
     <div class="logo" style="font-size:22px"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="17" width="18" height="3" rx="1.5" fill="currentColor" opacity=".35"/><rect x="3" y="12" width="18" height="3" rx="1.5" fill="currentColor" opacity=".6"/><rect x="3" y="7" width="18" height="3" rx="1.5" fill="currentColor" opacity=".85"/><rect x="3" y="2" width="18" height="3" rx="1.5" style="fill:var(--acc)"/></svg><span>GEWY <b>ADMIN</b></span></div>
     <p class="mut">Sign in to manage your shop.</p>
-    ${B.mode === 'demo' ? '<div class="banner demo">🧪 <span><b>DEMO MODE</b> — any email and password works. Data stays in this browser.</span></div>' : ''}
+    ${B.mode === 'demo' ? '<div class="banner demo"> <span><b>DEMO MODE</b> — any email and password works. Data stays in this browser.</span></div>' : ''}
     <button class="btn pri block" data-act="loginG">Sign in with Google</button>
     <p class="mut sm" style="margin:8px 0 0">Google will ask for your phone prompt or code to confirm it is you.</p>
     <details style="margin-top:22px" ${B.mode === 'demo' ? 'open' : ''}><summary class="mut sm" style="cursor:pointer">Use email and password instead</summary>
@@ -59,38 +59,38 @@ function viewHome() {
   const openReq = S.requests.filter(needsReply).length;
   const newOrders = S.orders.filter((o) => o.status === 'new').length;
   const m = moneyStats();
-  const tile = (v, ic, tt, st, bd) => `<button class="tile" data-act="go" data-v="${v}">${bd ? `<span class="bd">${bd}</span>` : ''}<span class="ic">${ic}</span><span><div class="tt">${tt}</div><div class="st">${st}</div></span></button>`;
+  const tile = (v, ico, tt, st, bd) => `<button class="tile" data-act="go" data-v="${v}">${bd ? `<span class="bd">${bd}</span>` : ''}<span class="ic">${icon(ico, 26)}</span><span><div class="tt">${tt}</div><div class="st">${st}</div></span></button>`;
   frame('', `<div class="gap"></div>
     ${pushNudge()}${verifyNudge()}
     <div class="tiles">
-      ${tile('products', '🧩', 'PRODUCTS', `${S.products.filter((p) => p.published !== false).length} live`, 0)}
-      ${tile('filaments', '🧵', 'FILAMENTS', filStatus(), 0)}
-      ${tile('requests', '✏️', 'REQUESTS', openReq ? `${openReq} waiting for you` : 'all answered', openReq)}
-      ${tile('orders', '📦', 'ORDERS', `${S.orders.filter((o) => ['new', 'making', 'ready'].includes(o.status)).length} active`, newOrders)}
-      ${tile('delivery', '🚚', 'DELIVERY', `${S.orders.filter((o) => o.status === 'ready').length} ready`, S.orders.filter((o) => o.status === 'ready' && !o.deliveryMsg).length)}
-      ${tile('money', '💶', 'MONEY', `${eur(m.profit)} profit`, 0)}
-      ${tile('audience', '👥', 'AUDIENCE', `${S.devices.length} phones · ${S.accounts.length} accounts`, 0)}
-      ${B.pushAvailable ? tile('notify', '🔔', 'NOTIFY', B.mode === 'demo' ? 'send an alert' : `${S.subs.filter((x) => x.role === 'shop').length} phones`, 0) : ''}
-      ${tile('settings', '⚙️', 'SETTINGS', S.settings.payLink ? 'payments set up' : 'set up payments', S.settings.payLink ? 0 : '!')}
+      ${tile('products', 'grid', 'PRODUCTS', `${S.products.filter((p) => p.published !== false).length} live`, 0)}
+      ${tile('filaments', 'layers', 'FILAMENTS', filStatus(), 0)}
+      ${tile('requests', 'pencil', 'REQUESTS', openReq ? `${openReq} waiting for you` : 'all answered', openReq)}
+      ${tile('orders', 'box', 'ORDERS', `${S.orders.filter((o) => ['new', 'making', 'ready'].includes(o.status)).length} active`, newOrders)}
+      ${tile('delivery', 'truck', 'DELIVERY', `${S.orders.filter((o) => o.status === 'ready').length} ready`, S.orders.filter((o) => o.status === 'ready' && !o.deliveryMsg).length)}
+      ${tile('money', 'euro', 'MONEY', `${eur(m.profit)} profit`, 0)}
+      ${tile('audience', 'users', 'AUDIENCE', `${S.devices.length} phones · ${S.accounts.length} accounts`, 0)}
+      ${B.pushAvailable ? tile('notify', 'bell', 'NOTIFY', B.mode === 'demo' ? 'send an alert' : `${S.subs.filter((x) => x.role === 'shop').length} phones`, 0) : ''}
+      ${tile('settings', 'gear', 'SETTINGS', S.settings.payLink ? 'payments set up' : 'set up payments', S.settings.payLink ? 0 : '!')}
     </div>
     <p class="mut sm" style="text-align:center;margin-top:20px">Customer shop: <a href="./" target="_blank">${esc(new URL('./', location.href).href)}</a></p>`, { back: false });
 }
 
 function pushNudge() {
   if (!B.pushAvailable || B.pushEnabled('admin')) return '';
-  return `<div class="banner">🔔 <span class="grow">Get an alert on this phone for new orders and messages.</span><button class="btn sm pri" data-act="pushAdmin">Turn on</button></div><div class="gap"></div>`;
+  return `<div class="banner"> <span class="grow">Get an alert on this phone for new orders and messages.</span><button class="btn sm pri" data-act="pushAdmin">Turn on</button></div><div class="gap"></div>`;
 }
 
 /* ------------------------------------------------------------- products */
 function viewProducts() {
   const rows = [...S.products].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  frame('PRODUCTS', `<div class="gap"></div><div class="two"><button class="btn pri block" data-act="editProd" data-id="">＋ Add product</button><button class="btn block" data-act="newBundle">🎁 New bundle</button></div><div class="gap"></div>
+  frame('PRODUCTS', `<div class="gap"></div><div class="two"><button class="btn pri block" data-act="editProd" data-id="">＋ Add product</button><button class="btn block" data-act="newBundle"> New bundle</button></div><div class="gap"></div>
     ${rows.length ? rows.map((p) => {
       const margin = p.cost ? ` · profit ${eur(p.price - p.cost)}` : '';
       return `<button class="card prod" style="padding:10px" data-act="editProd" data-id="${esc(p.id)}"><div class="row">
-        <div style="width:64px;height:64px;border-radius:12px;overflow:hidden;background:var(--bg3);flex:none">${p.images && p.images[0] ? `<img src="${esc(p.images[0])}" style="width:100%;height:100%;object-fit:cover" alt="">` : '<div class="noimg">🧩</div>'}</div>
+        <div style="width:64px;height:64px;border-radius:12px;overflow:hidden;background:var(--bg3);flex:none">${p.images && p.images[0] ? `<img src="${esc(p.images[0])}" style="width:100%;height:100%;object-fit:cover" alt="">` : `<div class="noimg">${icon('box', 30)}</div>`}</div>
         <div class="grow"><b>${esc(p.name)}</b><div class="mono mut sm">${wasPrice(p) ? `<s>${eur(wasPrice(p))}</s> ` : ''}${eur(p.price)}${margin}</div>
-        <div class="chips" style="margin-top:4px">${p.published === false ? '<span class="chip warn">hidden</span>' : '<span class="chip ok">live</span>'}${modelUrl(p.id) ? '<span class="chip">🔗 model</span>' : ''}${p.bundle ? '<span class="chip acc">🎁 bundle</span>' : ''}${chipsStock(p)}${wasPrice(p) ? `<span class="chip acc">−${pctOff(p)}%</span>` : ''}${optionsOf(p).length ? `<span class="chip blue">${optionsOf(p).length} colors</span>` : ''}${p.custom && p.custom.on ? '<span class="chip acc">custom</span>' : ''}</div></div></div></button>`;
+        <div class="chips" style="margin-top:4px">${p.published === false ? '<span class="chip warn">hidden</span>' : '<span class="chip ok">live</span>'}${modelUrl(p.id) ? '<span class="chip"> model</span>' : ''}${p.bundle ? '<span class="chip acc"> bundle</span>' : ''}${chipsStock(p)}${wasPrice(p) ? `<span class="chip acc">−${pctOff(p)}%</span>` : ''}${optionsOf(p).length ? `<span class="chip blue">${optionsOf(p).length} colors</span>` : ''}${p.custom && p.custom.on ? '<span class="chip acc">custom</span>' : ''}</div></div></div></button>`;
     }).join('') : `<div class="empty">No products yet. Tap “Add product”.</div>${B.mode === 'demo' ? '<div class="gap"></div><button class="btn block" data-act="seed">Load 3 demo products</button>' : ''}`}`);
 }
 
@@ -147,8 +147,8 @@ async function mt(text, from, to) {
   return out;
 }
 const trCur = (p) => { const t = (p && p.tr) || {}; const k = t.en ? 'en' : t.el ? 'el' : ''; return k ? { k, ...t[k] } : { k: '', name: '', description: '' }; };
-const trHtml = (p) => { const c = trCur(p); return `<div class="h2">🌐 Translation <span class="mut sm">(shown to customers who use the other language)</span></div>
-    <button type="button" class="btn block" data-a="trans">🌐 Translate</button>
+const trHtml = (p) => { const c = trCur(p); return `<div class="h2"> Translation <span class="mut sm">(shown to customers who use the other language)</span></div>
+    <button type="button" class="btn block" data-a="trans"> Translate</button>
     <label class="f"><span>Name <span id="tLang" class="mut sm">${c.k ? '(' + c.k.toUpperCase() + ')' : ''}</span></span><input class="in" id="tN" value="${esc(c.name || '')}"></label>
     <label class="f"><span>Description</span><textarea class="in" id="tD" rows="3">${esc(c.description || '')}</textarea></label>`; };
 async function trRun(el, nameSel, descSel) {
@@ -162,7 +162,7 @@ async function trRun(el, nameSel, descSel) {
     $('#tLang', el).textContent = '(' + to.toUpperCase() + ')';
     toast('Translated. Check it and fix anything you like.', 4000);
   } catch (err) { console.error(err); toast('Could not translate. You can type it yourself.', 4500); }
-  btn.disabled = false; btn.textContent = '🌐 Translate';
+  btn.disabled = false; btn.textContent = ' Translate';
 }
 const trSave = (el, nameSel, descSel) => {
   const n = $('#tN', el).value.trim(), d = $('#tD', el).value.trim();
@@ -181,11 +181,11 @@ const dimHtml = (src, d) => {
     + '</div>';
 };
 function openBundleChooser() {
-  const s = sheet(`<div class="hd"><div class="ttl">🎁 New bundle</div><button class="xbtn" data-close>✕</button></div>
+  const s = sheet(`<div class="hd"><div class="ttl"> New bundle</div><button class="xbtn" data-close>✕</button></div>
     <div class="mut" style="margin:6px 0 14px">What kind of bundle?</div>
-    <button class="btn pri block" style="padding:18px" data-a="prod">📦 From my products<div class="sm" style="font-weight:400;opacity:.8">Pick 2 or more already uploaded</div></button>
+    <button class="btn pri block" style="padding:18px" data-a="prod"> From my products<div class="sm" style="font-weight:400;opacity:.8">Pick 2 or more already uploaded</div></button>
     <div class="gap-s"></div>
-    <button class="btn block" style="padding:18px" data-a="custom">✏️ Custom bundle<div class="sm" style="font-weight:400;opacity:.8">Items you have not uploaded</div></button>`);
+    <button class="btn block" style="padding:18px" data-a="custom"> Custom bundle<div class="sm" style="font-weight:400;opacity:.8">Items you have not uploaded</div></button>`);
   s.el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-a]');
     if (!b) return;
@@ -203,7 +203,7 @@ function openBundleForm(id, mode) {
   let img = (old && old.images && old.images[0]) || '';
   let file = null;
   const s = sheet(`
-    <div class="hd"><div class="ttl">${old ? 'Edit bundle' : mode === 'custom' ? '✏️ Custom bundle' : '📦 Bundle from my products'}</div><button class="xbtn" data-close>✕</button></div>
+    <div class="hd"><div class="ttl">${old ? 'Edit bundle' : mode === 'custom' ? ' Custom bundle' : ' Bundle from my products'}</div><button class="xbtn" data-close>✕</button></div>
     ${showP ? `<div class="h2">Pick products <span class="mut sm">(2 or more)</span></div><div id="bList">${prods.length ? prods.map((x) => `<label class="check"><input type="checkbox" data-id="${esc(x.id)}" ${pick.has(x.id) ? 'checked' : ''}> <span>${esc(x.name)} <span class="mut sm">${eur(x.price)}</span></span></label>`).join('') : '<div class="mut sm">No products uploaded yet.</div>'}</div>
       <div class="row between" style="margin:6px 0"><span class="mut sm" id="bSum"></span><button type="button" class="btn sm" data-a="bsum">Use total as price</button></div>` : ''}
     ${showX ? `<label class="f"><span>${showP ? 'Other items not uploaded' : 'Items'} (one per line${showP ? '' : ', at least 2'})</span><textarea class="in" id="bX" rows="4" placeholder="Controller stand&#10;Headset hook">${esc((bu.extra || []).join('\n'))}</textarea></label>` : ''}
@@ -295,7 +295,7 @@ function openProductEditor(id) {
       <label class="f"><span>Required?</span><select class="in" id="eCr"><option value="1"${!p.custom || p.custom.required !== false ? ' selected' : ''}>Yes, must fill</option><option value="0"${p.custom && p.custom.required === false ? ' selected' : ''}>No, optional</option></select></label></div>
       <label class="f"><span>Customer can also add an image</span><select class="in" id="eCi"><option value="0"${!p.custom || !p.custom.img ? ' selected' : ''}>No image</option><option value="1"${p.custom && p.custom.img === 1 ? ' selected' : ''}>Yes, optional</option><option value="2"${p.custom && p.custom.img === 2 ? ' selected' : ''}>Yes, must add one</option></select></label>
     </div>
-    <div class="h2">📏 Size <span class="mut sm">(optional, drawn on a photo for you)</span></div>
+    <div class="h2"> Size <span class="mut sm">(optional, drawn on a photo for you)</span></div>
     <div class="two"><label class="f"><span>Width (mm)</span><input class="in" id="dW" inputmode="decimal" value="${esc(p.dims && p.dims.w || '')}"></label><label class="f"><span>Height (mm)</span><input class="in" id="dH" inputmode="decimal" value="${esc(p.dims && p.dims.h || '')}"></label></div>
     <label class="f"><span>Depth (mm) — optional</span><input class="in" id="dD" inputmode="decimal" value="${esc(p.dims && p.dims.d || '')}"></label>
     <div id="dBox">
@@ -308,7 +308,7 @@ function openProductEditor(id) {
     <div class="row"><input class="in grow" id="eML" type="url" inputmode="url" placeholder="https://…  (Printables, Thingiverse, Drive…)" value="${esc(id ? modelUrl(id) : '')}" autocomplete="off"><button type="button" class="btn sm" data-a="openML">Open ↗</button></div>
     <label class="check"><input type="checkbox" id="eV" ${p.published !== false ? 'checked' : ''}> <span>Visible in the shop</span></label>
     <label class="check"><input type="checkbox" id="eS" ${p.soldOut ? 'checked' : ''}> <span>Mark as sold out by hand (all colors)</span></label>
-    ${B.pushAvailable ? `<label class="check"><input type="checkbox" id="eNo" ${old ? '' : 'checked'}> <span>🔔 Notify customers about this product</span></label>` : ''}
+    ${B.pushAvailable ? `<label class="check"><input type="checkbox" id="eNo" ${old ? '' : 'checked'}> <span> Notify customers about this product</span></label>` : ''}
     <div class="gap"></div><button class="btn pri block" data-a="save">${old ? 'Save changes' : 'Publish product'}</button>
     ${old ? '<div class="gap-s"></div><button class="btn bad block" data-a="del">Delete product</button>' : ''}`);
   $('#eCu', s.el).addEventListener('change', (e) => $('#eCuBox', s.el).classList.toggle('hide', !e.target.checked));
@@ -338,7 +338,7 @@ function openProductEditor(id) {
   s.el.addEventListener('change', (e) => { if (e.target.id === 'dI') dimDraw(); });
   dimDraw();
   const drawOpts = () => {
-    $('#eOpts', s.el).innerHTML = opts.map((o, i) => `<div class="card" style="margin-bottom:8px"><div class="row"><input class="in grow" data-f="name" data-i="${i}" placeholder="Color name, e.g. Red" value="${esc(o.name)}"><button class="xbtn" data-a="rmO" data-i="${i}" aria-label="Remove">🗑</button></div>
+    $('#eOpts', s.el).innerHTML = opts.map((o, i) => `<div class="card" style="margin-bottom:8px"><div class="row"><input class="in grow" data-f="name" data-i="${i}" placeholder="Color name, e.g. Red" value="${esc(o.name)}"><button class="xbtn" data-a="rmO" data-i="${i}" aria-label="Remove"></button></div>
       <div class="mut sm" style="margin:6px 0 4px">Filaments for this color (tap all it uses)</div>${filChips(o.filaments, `data-a="of" data-i="${i}"`)}
       <div class="thumbs">${o.images.map((u, j) => `<div class="thumb"><img src="${esc(u)}" alt=""><button data-a="rmOI" data-i="${i}" data-j="${j}">✕</button></div>`).join('')}${o.files.map((f, j) => `<div class="thumb"><img src="${URL.createObjectURL(f)}" alt=""><button data-a="rmOF" data-i="${i}" data-j="${j}">✕</button></div>`).join('')}${o.images.length + o.files.length < B.MAX_PHOTOS ? `<button class="addimg" data-a="pickO" data-i="${i}">＋</button>` : ''}</div></div>`).join('');
   };
@@ -362,8 +362,8 @@ function openProductEditor(id) {
       h = `<div class="row between"><span class="mut">Customer pays</span><b class="mono" style="font-size:20px">${f.disc ? `<s class="mut" style="font-size:14px">${eur(f.normal)}</s> ` : ''}${eur(f.price)}</b></div>`;
       if (f.disc) h += `<div class="row between"><span class="mut">Discount</span><b class="mono">−${Math.round((1 - f.price / f.normal) * 100)}% · saves them ${eur(f.normal - f.price)}</b></div>`;
       if (cost > 0) h += `<div class="row between"><span class="mut">You earn per item</span><b class="mono" style="color:${pr < 0 ? 'var(--bad, #ff5d5d)' : 'var(--ok, #35d07f)'}">${eur(pr)}${f.disc ? ` <span class="mut sm">(was ${eur(f.normal - cost)})</span>` : ''}</b></div>`;
-      if (cost > 0 && pr < 0) h += '<div class="mut sm" style="color:var(--bad, #ff5d5d)">⚠ The discounted price is below your cost.</div>';
-      if (f.bad) h += '<div class="mut sm" style="color:var(--bad, #ff5d5d)">⚠ The discount needs a value that makes the price lower than the normal price.</div>';
+      if (cost > 0 && pr < 0) h += '<div class="mut sm" style="color:var(--bad, #ff5d5d)"> The discounted price is below your cost.</div>';
+      if (f.bad) h += '<div class="mut sm" style="color:var(--bad, #ff5d5d)"> The discount needs a value that makes the price lower than the normal price.</div>';
     }
     $('#ePrev', s.el).innerHTML = h;
   };
@@ -445,7 +445,7 @@ function openProductEditor(id) {
         if (ml) await B.set('modelLinks', pid, { url: ml, at: Date.now() }); else if (modelUrl(pid)) await B.del('modelLinks', pid);
         if ($('#eNo', s.el) && $('#eNo', s.el).checked && published && !data.soldOut) {
           await B.add('broadcasts', { title: (old ? 'Update: ' : 'New: ') + name, body: `${eur(data.price)}${data.description ? ' · ' + data.description.slice(0, 80) : ''}`, productId: pid, at: Date.now() });
-          toast('Saved · customers notified 🔔');
+          toast('Saved · customers notified ');
         } else toast('Saved');
         s.close();
       } catch (err) { console.error(err); toast('Could not save: ' + (err.code || err.message)); b.disabled = false; b.textContent = old ? 'Save changes' : 'Publish product'; }
@@ -468,7 +468,7 @@ function viewFilaments() {
         <div class="mut sm" style="margin:4px 0 8px">${n} product${n === 1 ? '' : 's'} use it</div>
         <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm${on ? '' : ' pri'}" data-act="filOn" data-id="${esc(f.id)}">${on ? 'Switch OFF (sold out)' : 'Switch ON (back in stock)'}</button>
         <button class="btn sm" data-act="filLow" data-id="${esc(f.id)}">${f.low ? '✓ Low stock · clear' : 'Mark low stock'}</button>
-        <button class="btn sm" data-act="filEdit" data-id="${esc(f.id)}">✎ Edit</button></div></div>`;
+        <button class="btn sm" data-act="filEdit" data-id="${esc(f.id)}"> Edit</button></div></div>`;
     }).join('') : '<div class="empty">No filaments yet. Tap “Add filament”, for example “Orange PLA”.</div>'}`);
 }
 function openFilament(id) {
@@ -510,9 +510,9 @@ function preorderInfo(r) {
     const o = r.option ? sk.opts.find((x) => x.name === r.option) : null;
     st = (o ? o.out : sk.out) ? '<span class="chip bad">still sold out</span>' : '<span class="chip ok">back in stock now</span>';
   }
-  return `<div class="chips" style="margin:6px 0"><span class="chip acc">🔔 PRE-ORDER</span>${st}</div>`;
+  return `<div class="chips" style="margin:6px 0"><span class="chip acc"> PRE-ORDER</span>${st}</div>`;
 }
-const verifyNudge = () => (S.verified ? '' : '<div class="banner">✉️ <span class="grow">Verify your own email for extra safety. I send you a link.</span><button class="btn sm pri" data-act="verifyAdmin">Send link</button></div><div class="gap"></div>');
+const verifyNudge = () => (S.verified ? '' : '<div class="banner"> <span class="grow">Verify your own email for extra safety. I send you a link.</span><button class="btn sm pri" data-act="verifyAdmin">Send link</button></div><div class="gap"></div>');
 
 // Block a sender: their phone number and their device. Blocked senders cannot send orders, requests or messages (the database refuses them).
 async function blockSender({ uid, phone, label }) {
@@ -525,7 +525,7 @@ async function blockSender({ uid, phone, label }) {
 }
 function blockedHtml() {
   const rows = [...S.blocks].sort((a, b) => (b.at || 0) - (a.at || 0));
-  return rows.length ? rows.map((x) => `<div class="row between" style="margin:6px 0"><span>${x.kind === 'phone' ? '📞 ' + esc(x.id) : '📱 device'}${x.label ? ' · ' + esc(x.label) : ''}<span class="mut sm"> · ${esc(ago(x.at))}</span></span><button class="btn sm" data-act="unblock" data-id="${esc(x.id)}">Unblock</button></div>`).join('')
+  return rows.length ? rows.map((x) => `<div class="row between" style="margin:6px 0"><span>${x.kind === 'phone' ? ' ' + esc(x.id) : ' device'}${x.label ? ' · ' + esc(x.label) : ''}<span class="mut sm"> · ${esc(ago(x.at))}</span></span><button class="btn sm" data-act="unblock" data-id="${esc(x.id)}">Unblock</button></div>`).join('')
     : '<span class="mut">Nobody is blocked.</span>';
 }
 function drawBlocks() { const el = $('#blkList'); if (el) el.innerHTML = blockedHtml(); }
@@ -578,8 +578,8 @@ function viewRequests() {
   const rows = [...S.requests].sort((a, b) => (needsReply(b) - needsReply(a)) || (b.updatedAt || 0) - (a.updatedAt || 0));
   frame('REQUESTS', `<div class="gap"></div>${rows.length ? rows.map((r) => `<div class="row" style="align-items:stretch;gap:8px;margin-bottom:10px"><button class="card prod grow" style="padding:14px;margin:0" data-act="thread" data-id="${esc(r.id)}">
       <div class="row between"><b>${esc(r.title)}</b><span class="chip ${REQ_CHIP[r.status] || ''}">${esc(REQ_LBL[r.status] || r.status)}</span></div>
-      <div class="mut sm">${r.kind === 'preorder' ? '🔔 pre-order · ' : ''}${esc(r.name)} · ${esc(ago(r.updatedAt))}${needsReply(r) ? ' · <span style="color:var(--acc2)">● needs reply</span>' : ''}</div></button>
-      <button class="btn bad" style="width:48px" data-act="delreq" data-id="${esc(r.id)}" aria-label="Delete">🗑</button></div>`).join('')
+      <div class="mut sm">${r.kind === 'preorder' ? ' pre-order · ' : ''}${esc(r.name)} · ${esc(ago(r.updatedAt))}${needsReply(r) ? ' · <span style="color:var(--acc2)">● needs reply</span>' : ''}</div></button>
+      <button class="btn bad" style="width:48px" data-act="delreq" data-id="${esc(r.id)}" aria-label="Delete">${icon('trash', 16)}</button></div>`).join('')
     : '<div class="empty">No custom requests yet. When a customer asks for something, it shows up here.</div>'}`);
 }
 
@@ -589,7 +589,7 @@ function openThread(id) {
   let msgs = [];
   const s = sheet(`<div class="hd"><div class="ttl" id="tTitle"></div><button class="xbtn" data-close>✕</button></div>
     <div id="tInfo"></div><div class="chat" id="tChat"></div>
-    <div class="composer"><button class="iconbtn" data-a="att" aria-label="Photo">📷</button><input type="file" id="tF" accept="image/*" class="hide">
+    <div class="composer"><button class="iconbtn" data-a="att" aria-label="Photo">${icon('camera')}</button><input type="file" id="tF" accept="image/*" class="hide">
       <textarea id="tM" rows="1" placeholder="Reply…"></textarea><button class="btn pri" data-a="send">Send</button></div>`,
     { full: true, onClose: () => { un(); S.threadRedraw = null; } });
   const drawInfo = () => {
@@ -598,19 +598,19 @@ function openThread(id) {
     $('#tTitle', s.el).textContent = r.title;
     const q = r.quote;
     $('#tInfo', s.el).innerHTML = `<div class="card"><div class="row between"><b>${esc(r.name)}</b>
-        <span class="row"><a class="btn sm" href="tel:${esc(String(r.phone).replace(/[^\d+]/g, ''))}">📞</a><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${waNumber(r.phone)}">💬</a></span></div>
+        <span class="row"><a class="btn sm" href="tel:${esc(String(r.phone).replace(/[^\d+]/g, ''))}">${icon('phone', 16)}</a><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${waNumber(r.phone)}">${icon('chat', 16)}</a></span></div>
       <div class="mono mut sm">${esc(r.phone)}</div>
-      ${r.area ? `<div>📍 ${esc(r.area)}</div>` : ''}
+      ${r.area ? `<div>${esc(r.area)}</div>` : ''}
       ${preorderInfo(r)}
       <div style="white-space:pre-wrap;margin-top:6px">${esc(r.desc)}</div>
-      ${(r.colors || []).length ? `<div style="margin-top:4px">🎨 <b>${esc(r.colors.join(', '))}</b></div>` : ''}
+      ${(r.colors || []).length ? `<div style="margin-top:4px"> <b>${esc(r.colors.join(', '))}</b></div>` : ''}
       ${r.budget ? `<div class="mut sm" style="margin-top:4px">Budget: ${esc(r.budget)}</div>` : ''}
       ${(r.refImages || []).length ? `<div class="thumbs">${r.refImages.map((u) => `<div class="thumb"><img src="${esc(u)}" data-zoom alt=""></div>`).join('')}</div>` : ''}
       <div class="gap-s"></div>
       <div class="two"><select class="in" id="tSt">${Object.keys(REQ_LBL).map((k) => `<option value="${k}"${k === r.status ? ' selected' : ''}>${REQ_LBL[k]}</option>`).join('')}</select>
-        <button class="btn" data-a="quote">${q ? `Quote ${eur(q.price)} · edit` : '💶 Send price'}</button></div>
-      <div class="gap-s"></div><button class="btn sm ghost block" data-a="blk">🚫 Block this sender (phone + device)</button>
-      <div class="gap-s"></div><button class="btn bad sm block" data-a="delreq">🗑 Delete this request (spam)</button></div>`;
+        <button class="btn" data-a="quote">${q ? `Quote ${eur(q.price)} · edit` : ' Send price'}</button></div>
+      <div class="gap-s"></div><button class="btn sm ghost block" data-a="blk"> Block this sender (phone + device)</button>
+      <div class="gap-s"></div><button class="btn bad sm block" data-a="delreq"> Delete this request (spam)</button></div>`;
     $('#tSt', s.el).onchange = (e) => B.set('requests', id, { status: e.target.value, updatedAt: Date.now() });
   };
   const drawChat = () => {
@@ -667,7 +667,7 @@ function openThread(id) {
         const price = num($('#qP', q.el).value);
         if (!price) return toast('Enter a price');
         const note = $('#qN', q.el).value.trim();
-        try { await post(`💶 Price: ${eur(price)}${note ? ' — ' + note : ''}`, '', { quote: { price, note, at: Date.now() }, status: 'quoted' }); q.close(); toast('Price sent'); }
+        try { await post(` Price: ${eur(price)}${note ? ' — ' + note : ''}`, '', { quote: { price, note, at: Date.now() }, status: 'quoted' }); q.close(); toast('Price sent'); }
         catch (err) { console.error(err); toast('Could not send'); }
       });
     }
@@ -680,9 +680,9 @@ function openThread(id) {
 const VIA = { whatsapp: 'WhatsApp', viber: 'Viber', both: 'WhatsApp or Viber' };
 const dmy = (iso) => (iso ? iso.split('-').reverse().slice(0, 2).join('/') : '');
 const TPL = {
-  ready: 'Hi {name}! Your order {order} is ready 🎉 I will let you know when I can deliver it.\nΓεια σου {name}! Η παραγγελία {order} είναι έτοιμη 🎉 Θα σε ενημερώσω πότε θα την παραδώσω.',
-  when: 'Hi {name}! Your order {order} will be delivered on {date} at {time}. Please reply to confirm 🙌\nΓεια σου {name}! Η παραγγελία {order} θα παραδοθεί στις {date} και ώρα {time}. Απάντησε για να επιβεβαιώσεις 🙌',
-  thanks: 'Hi {name}! Thank you for your order {order} 💛 Enjoy it, and tell me if anything is wrong.\nΓεια σου {name}! Ευχαριστώ για την παραγγελία {order} 💛 Πες μου αν υπάρχει οποιοδήποτε θέμα.',
+  ready: 'Hi {name}! Your order {order} is ready  I will let you know when I can deliver it.\nΓεια σου {name}! Η παραγγελία {order} είναι έτοιμη  Θα σε ενημερώσω πότε θα την παραδώσω.',
+  when: 'Hi {name}! Your order {order} will be delivered on {date} at {time}. Please reply to confirm \nΓεια σου {name}! Η παραγγελία {order} θα παραδοθεί στις {date} και ώρα {time}. Απάντησε για να επιβεβαιώσεις ',
+  thanks: 'Hi {name}! Thank you for your order {order}  Enjoy it, and tell me if anything is wrong.\nΓεια σου {name}! Ευχαριστώ για την παραγγελία {order}  Πες μου αν υπάρχει οποιοδήποτε θέμα.',
 };
 // The same fixed wording every time. You can change it in Settings. {name} {order} {date} {time} {items} {total} fill themselves in.
 function msgText(o, kind, date, time) {
@@ -699,7 +699,7 @@ const viberUrl = (o) => 'viber://chat?number=' + encodeURIComponent('+' + waNumb
 function viaButtons(o, attr) {
   const v = (o.customer && o.customer.via) || 'both';
   const one = v === 'viber' || v === 'whatsapp';
-  return `${v !== 'viber' ? `<button class="btn ${one ? 'pri ' : ''}sm grow" ${attr} data-app="whatsapp">💬 Send on WhatsApp</button>` : ''}${v !== 'whatsapp' ? `<button class="btn ${one ? 'pri ' : ''}sm grow" ${attr} data-app="viber">🟣 Send on Viber</button>` : ''}`;
+  return `${v !== 'viber' ? `<button class="btn ${one ? 'pri ' : ''}sm grow" ${attr} data-app="whatsapp"> Send on WhatsApp</button>` : ''}${v !== 'whatsapp' ? `<button class="btn ${one ? 'pri ' : ''}sm grow" ${attr} data-app="viber"> Send on Viber</button>` : ''}`;
 }
 async function sendVia(o, app, txt, when, track = true) {
   if (app === 'viber') { Promise.resolve(copy(txt)).catch(() => {}); toast('Message copied. Paste it in Viber and send.', 4500); window.open(viberUrl(o), '_blank'); }
@@ -726,10 +726,10 @@ function viewDelivery() {
       <span class="chip ${o.deliveryMsg ? 'ok' : ''}">${o.deliveryMsg ? 'sent' : esc(VIA[c.via] || 'any app')}</span></label>`; }).join('') : '<div class="empty">No order is marked Ready yet.</div>'}
     ${picked.length ? `<div class="h2">3. Send the message (${D.date || D.time ? dmy(D.date) + ' ' + esc(D.time) : 'no time set yet'})</div>
       ${picked.map((o) => `<div class="card"><div class="row between"><b>${esc((o.customer || {}).name || '—')}</b><span class="mut sm">${esc(VIA[(o.customer || {}).via] || '')}</span></div>
-        <div class="row" style="margin-top:8px">${viaButtons(o, `data-act="dvSend" data-id="${esc(o.id)}"`)}<a class="btn sm" href="tel:${esc(String((o.customer || {}).phone || '').replace(/[^\d+]/g, ''))}">📞</a></div></div>`).join('')}` : ''}
+        <div class="row" style="margin-top:8px">${viaButtons(o, `data-act="dvSend" data-id="${esc(o.id)}"`)}<a class="btn sm" href="tel:${esc(String((o.customer || {}).phone || '').replace(/[^\d+]/g, ''))}">${icon('phone', 16)}</a></div></div>`).join('')}` : ''}
     ${waiting.length ? `<div class="h2">Waiting for a reply · call these (${waiting.length})</div>
       ${waiting.map((o) => { const c = o.customer || {}; return `<div class="card"><div class="row between"><b>${esc(c.name || '—')}</b><span class="mut sm">sent ${esc(ago(o.deliveryMsg.at))} on ${esc(o.deliveryMsg.via)}${o.deliveryMsg.when ? ' · ' + esc(o.deliveryMsg.when) : ''}</span></div>
-        <div class="row" style="margin-top:8px"><a class="btn sm grow" href="tel:${esc(String(c.phone || '').replace(/[^\d+]/g, ''))}">📞 ${esc(c.phone || '')}</a><button class="btn sm ok grow" data-act="dvOk" data-id="${esc(o.id)}">✅ Confirmed</button></div></div>`; }).join('')}` : ''}`);
+        <div class="row" style="margin-top:8px"><a class="btn sm grow" href="tel:${esc(String(c.phone || '').replace(/[^\d+]/g, ''))}">${esc(c.phone || '')}</a><button class="btn sm ok grow" data-act="dvOk" data-id="${esc(o.id)}"> Confirmed</button></div></div>`; }).join('')}` : ''}`);
 }
 
 /* --------------------------------------------------------------- orders */
@@ -746,7 +746,7 @@ function viewOrders() {
       <div class="row between"><b class="mono">${esc(o.no)}</b><span class="chip ${ORDER_CHIP[o.status] || ''}">${esc(ORDER_LBL[o.status] || o.status)}</span></div>
       <div>${esc(o.customer?.name || '—')} · <span class="mono">${eur(o.total)}</span></div>
       <div class="mut sm">${o.items.map((i) => esc(i.name) + ' ×' + i.qty).join(', ')}</div>
-      <div class="chips" style="margin-top:6px"><span class="chip ${o.payStatus === 'paid' ? 'ok' : 'warn'}">${o.payStatus === 'paid' ? 'paid' : o.payStatus === 'deposit' ? 'deposit paid · ' + eur(owed(o)) + ' left' : o.payMethod === 'deposit' ? 'waiting for deposit' : o.payMethod === 'online' ? 'waiting for payment' : 'pay at handoff'}</span>${o.tracking ? `<span class="chip blue">📦 ${esc(o.tracking)}</span>` : ''}<span class="chip">${esc(ago(o.createdAt))}</span></div></button>`).join('')
+      <div class="chips" style="margin-top:6px"><span class="chip ${o.payStatus === 'paid' ? 'ok' : 'warn'}">${o.payStatus === 'paid' ? 'paid' : o.payStatus === 'deposit' ? 'deposit paid · ' + eur(owed(o)) + ' left' : o.payMethod === 'deposit' ? 'waiting for deposit' : o.payMethod === 'online' ? 'waiting for payment' : 'pay at handoff'}</span>${o.tracking ? `<span class="chip blue">${esc(o.tracking)}</span>` : ''}<span class="chip">${esc(ago(o.createdAt))}</span></div></button>`).join('')
       : '<div class="empty">Nothing here.</div>'}`);
 }
 
@@ -760,7 +760,7 @@ function priceWarning(o) {
     const p = S.products.find((x) => x.id === i.id);
     if (p && Math.abs((+p.price || 0) - (+i.price || 0)) > 0.011) probs.push(`${i.name}: ordered at ${eur(i.price)}, but your price is ${eur(p.price)}.`);
   });
-  return probs.length ? `<div class="card" style="border-color:var(--bad);margin-top:10px"><b style="color:var(--bad)">⚠ Check this order</b>${probs.map((x) => `<div class="sm">${esc(x)}</div>`).join('')}<div class="sm mut">Do not ship until it looks right. You can cancel it.</div></div>` : '';
+  return probs.length ? `<div class="card" style="border-color:var(--bad);margin-top:10px"><b style="color:var(--bad)"> Check this order</b>${probs.map((x) => `<div class="sm">${esc(x)}</div>`).join('')}<div class="sm mut">Do not ship until it looks right. You can cancel it.</div></div>` : '';
 }
 
 function openOrder(id, focusMsg) {
@@ -770,16 +770,16 @@ function openOrder(id, focusMsg) {
   const s = sheet(`
     <div class="hd"><div class="ttl mono">${esc(o.no)}</div><span class="chip ${ORDER_CHIP[o.status] || ''}">${esc(ORDER_LBL[o.status] || o.status)}</span><button class="xbtn" data-close>✕</button></div>
     <div class="card"><b>${esc(c.name || '—')}</b>
-      <div class="row" style="margin:6px 0"><a class="btn sm grow" href="tel:${esc(String(c.phone || '').replace(/[^\d+]/g, ''))}">📞 ${esc(c.phone || '')}</a>
-      <a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${waNumber(c.phone)}">💬</a></div>
+      <div class="row" style="margin:6px 0"><a class="btn sm grow" href="tel:${esc(String(c.phone || '').replace(/[^\d+]/g, ''))}">${esc(c.phone || '')}</a>
+      <a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${waNumber(c.phone)}">${icon('chat', 16)}</a></div>
       ${c.via ? `<div class="mut sm">Wants delivery news on: <b>${esc({ whatsapp: 'WhatsApp', viber: 'Viber', both: 'WhatsApp or Viber' }[c.via] || c.via)}</b></div>` : ''}
-      ${c.area ? `<div>📍 ${esc(c.area)}</div>` : ''}
-      <div>${o.delivery === 'boxnow' ? '📦 Box Now locker: ' : o.delivery === 'deliver' ? '🚚 Deliver to: ' : '🤝 Meet-up: '}${esc(c.address || '—')}</div>
+      ${c.area ? `<div>${esc(c.area)}</div>` : ''}
+      <div>${o.delivery === 'boxnow' ? ' Box Now locker: ' : o.delivery === 'deliver' ? ' Deliver to: ' : ' Meet-up: '}${esc(c.address || '—')}</div>
       ${c.note ? `<div class="mut" style="margin-top:4px">“${esc(c.note)}”</div>` : ''}
       <div class="mut sm" style="margin-top:6px">${esc(fmtDay(o.createdAt))}${o.source === 'manual' ? ' · manual sale' : ''}</div></div>
     ${priceWarning(o)}
     <div class="h2">Items</div>
-    <div class="card">${o.items.map((i) => `<div class="row between"><span>${esc(i.name)} × ${i.qty}${i.custom ? `<br><b style="color:var(--acc2)">✍️ ${esc(i.custom)}</b>` : ''}${(i.bun || []).length ? `<br><span class="mut sm">🎁 ${esc(i.bun.join(' + '))}</span>` : ''}${(i.ccol || []).length ? `<br><b style="color:var(--acc2)">🎨 ${esc(i.ccol.join(', '))}</b>` : ''}${i.cimg ? `<div class="thumbs"><div class="thumb"><img src="${esc(i.cimg)}" data-zoom alt=""></div></div>` : ''}${i.id && modelUrl(i.id) ? `<br><a href="${esc(modelUrl(i.id))}" target="_blank" rel="noopener noreferrer" style="color:var(--acc2)">🔗 Open 3D model ↗</a>` : ''}</span><b class="mono">${eur(i.price * i.qty)}</b></div>`).join('')}
+    <div class="card">${o.items.map((i) => `<div class="row between"><span>${esc(i.name)} × ${i.qty}${i.custom ? `<br><b style="color:var(--acc2)">${esc(i.custom)}</b>` : ''}${(i.bun || []).length ? `<br><span class="mut sm">${esc(i.bun.join(' + '))}</span>` : ''}${(i.ccol || []).length ? `<br><b style="color:var(--acc2)">${esc(i.ccol.join(', '))}</b>` : ''}${i.cimg ? `<div class="thumbs"><div class="thumb"><img src="${esc(i.cimg)}" data-zoom alt=""></div></div>` : ''}${i.id && modelUrl(i.id) ? `<br><a href="${esc(modelUrl(i.id))}" target="_blank" rel="noopener noreferrer" style="color:var(--acc2)"> Open 3D model ↗</a>` : ''}</span><b class="mono">${eur(i.price * i.qty)}</b></div>`).join('')}
       ${o.fee ? `<div class="row between mut"><span>Delivery fee</span><span class="mono">${eur(o.fee)}</span></div>` : ''}
       <div class="sep"></div><div class="row between"><b>Total</b><b class="mono" style="font-size:20px">${eur(o.total)}</b></div></div>
     <div class="h2">Payment</div>
@@ -790,16 +790,16 @@ function openOrder(id, focusMsg) {
       <div class="gap-s"></div>${o.payStatus === 'paid'
         ? `<div class="mut sm">Paid ${esc(fmtDay(o.paidAt || o.createdAt))}</div><div class="gap-s"></div><button class="btn sm ghost" data-a="unpay">Undo paid</button>`
         : o.payMethod === 'deposit' && o.payStatus === 'unpaid'
-          ? `<button class="btn ok block" data-a="paydep">✅ Deposit received (${eur(o.deposit)})</button>`
+          ? `<button class="btn ok block" data-a="paydep"> Deposit received (${eur(o.deposit)})</button>`
           : o.payStatus === 'deposit'
-            ? `<button class="btn ok block" data-a="pay">✅ Rest received from Box Now (${eur(o.balance)}) · fully paid</button><div class="gap-s"></div><button class="btn sm ghost" data-a="unpay">Undo deposit</button>`
-            : '<button class="btn ok block" data-a="pay">✅ Mark as paid</button>'}
+            ? `<button class="btn ok block" data-a="pay"> Rest received from Box Now (${eur(o.balance)}) · fully paid</button><div class="gap-s"></div><button class="btn sm ghost" data-a="unpay">Undo deposit</button>`
+            : '<button class="btn ok block" data-a="pay"> Mark as paid</button>'}
       <label class="f"><span>What it cost you to make (${esc(CFG.currency || 'EUR')})</span><div class="row"><input class="in grow" id="oC" inputmode="decimal" value="${esc(o.costTotal ?? 0)}"><button class="btn" data-a="cost">Save</button></div></label></div>
     <div class="h2">Shipping</div>
     <div class="card">
       ${o.delivery === 'boxnow' ? `<p class="mut sm" style="margin:0 0 8px">Create the shipment in Box Now's own system. Tap to copy:</p><div class="chips">${[['Name', c.name], ['Phone', c.phone], ['Area', c.area], ['Address / locker', c.address], ...(o.payMethod === 'deposit' ? [['Rest to collect', String(o.balance)]] : [])].map(([l, v]) => (v ? `<button class="pill" data-a="cp" data-v="${esc(v)}">${l}</button>` : '')).join('')}</div><div class="gap-s"></div>` : ''}
       <label class="f"><span>Tracking number (the customer sees it in “My orders”)</span><div class="row"><input class="in grow" id="oT" maxlength="40" value="${esc(o.tracking || '')}"><button class="btn" data-a="trk">Save</button></div></label>
-      ${o.tracking && c.phone ? `<a class="btn sm block" target="_blank" rel="noopener" href="${esc(trackWa(o))}">💬 Send tracking on WhatsApp</a>` : ''}
+      ${o.tracking && c.phone ? `<a class="btn sm block" target="_blank" rel="noopener" href="${esc(trackWa(o))}"> Send tracking on WhatsApp</a>` : ''}
     </div>
     <div class="h2">Message the customer</div>
     <div class="card" id="msgCard">
@@ -807,12 +807,12 @@ function openOrder(id, focusMsg) {
       <div class="chips"><button class="pill on" data-a="mk" data-v="ready">Ready</button><button class="pill" data-a="mk" data-v="when">Delivery time</button><button class="pill" data-a="mk" data-v="thanks">Thank you</button></div>
       <div id="whenRow" class="two hide" style="margin-top:8px"><label class="f"><span>Date</span><input class="in" type="date" id="mD"></label><label class="f"><span>Time</span><input class="in" type="time" id="mH"></label></div>
       <textarea class="in" id="mT" rows="5" style="margin-top:8px">${esc(msgText(o, 'ready'))}</textarea>
-      <div class="row" style="margin-top:8px">${viaButtons(o, 'data-a="msg"')}<a class="btn sm" href="tel:${esc(String(c.phone || '').replace(/[^\d+]/g, ''))}">📞</a></div>
+      <div class="row" style="margin-top:8px">${viaButtons(o, 'data-a="msg"')}<a class="btn sm" href="tel:${esc(String(c.phone || '').replace(/[^\d+]/g, ''))}">${icon('phone', 16)}</a></div>
     </div>
     <div class="h2">Status</div>
     <div class="chips">${['new', 'making', 'ready', 'delivered'].map((k) => `<button class="pill${o.status === k ? ' on' : ''}" data-a="st" data-v="${k}">${ORDER_LBL[k]}</button>`).join('')}</div>
-    <div class="gap-s"></div>${o.source === 'manual' ? '' : '<button class="btn sm ghost block" data-a="blk">🚫 Block this customer (phone + device)</button>'}
-    <div class="gap"></div><div class="row"><button class="btn bad grow" data-a="cancel">Cancel order</button><button class="btn ghost" data-a="rm">🗑</button></div>`);
+    <div class="gap-s"></div>${o.source === 'manual' ? '' : '<button class="btn sm ghost block" data-a="blk"> Block this customer (phone + device)</button>'}
+    <div class="gap"></div><div class="row"><button class="btn bad grow" data-a="cancel">Cancel order</button><button class="btn ghost" data-a="rm"></button></div>`);
   if (focusMsg) setTimeout(() => { const m = $('#msgCard', s.el); if (m) m.scrollIntoView({ block: 'center' }); }, 120);
   let mkKind = 'ready';
   s.el.addEventListener('change', (e) => { if (e.target.id === 'mD' || e.target.id === 'mH') $('#mT', s.el).value = msgText(o, 'when', $('#mD', s.el).value, $('#mH', s.el).value); });
@@ -889,7 +889,7 @@ function viewMoney() {
     <div class="h2">Best sellers</div>
     ${top.length ? `<div class="card">${top.map(([k, v]) => `<div class="row between"><span>${esc(k)} <span class="mut sm">×${v.n}</span></span><b class="mono">${eur(v.rev)}</b></div>`).join('<div class="sep" style="margin:8px 0"></div>')}</div>` : '<div class="empty">No paid orders yet.</div>'}
     <div class="gap"></div><button class="btn pri block" data-act="manual">＋ Add a sale I made myself</button>
-    <div class="gap-s"></div><button class="btn block" data-act="csv">⬇ Download sales (CSV for your accountant)</button>
+    <div class="gap-s"></div><button class="btn block" data-act="csv"> Download sales (CSV for your accountant)</button>
     <p class="mut sm">Profit counts only orders marked as paid. Set “cost to make” on each product and it is filled in automatically.</p>`);
 }
 
@@ -944,7 +944,7 @@ function viewAudience() {
   const gOpens = G.reduce((n, d) => n + (d.visits || 0), 0);
   const byArea = {};
   G.forEach((d) => { const k = d.area || 'not chosen yet'; byArea[k] = (byArea[k] || 0) + 1; });
-  const areaRows = Object.entries(byArea).sort((x, y) => y[1] - x[1]).slice(0, 8).map(([k, v]) => `<div class="row between" style="margin:6px 0"><span>📍 ${esc(k)}</span><b class="mono">~${v}</b></div>`).join('');
+  const areaRows = Object.entries(byArea).sort((x, y) => y[1] - x[1]).slice(0, 8).map(([k, v]) => `<div class="row between" style="margin:6px 0"><span>${esc(k)}</span><b class="mono">~${v}</b></div>`).join('');
   const installed = D.filter((d) => d.installed).length;
   const newWeek = D.filter((d) => now - d.firstSeen < 7 * DAY).length;
   const active = D.filter((d) => now - d.lastSeen < 7 * DAY).length;
@@ -958,7 +958,7 @@ function viewAudience() {
     const x = days.find((q) => q.key === dayKey(d.firstSeen)); if (x) x.n++;
     if (d.installedAt) { const y = days.find((q) => q.key === dayKey(d.installedAt)); if (y) y.inst++; }
   });
-  const SRC_LBL = { tiktok: '🎵 TikTok', instagram: '📸 Instagram', facebook: '👍 Facebook', friends: '🧑‍🤝‍🧑 Friends', other: '✨ Other', unknown: '❔ Not answered' };
+  const SRC_LBL = { tiktok: ' TikTok', instagram: ' Instagram', facebook: ' Facebook', friends: ' Friends', other: ' Other', unknown: ' Not answered' };
   const bySrc = {};
   D.forEach((d) => { const k = d.src || 'unknown'; bySrc[k] = bySrc[k] || { n: 0, ord: 0 }; bySrc[k].n++; if ((d.stage || 0) >= 4) bySrc[k].ord++; });
   const byLink = {};
@@ -967,7 +967,7 @@ function viewAudience() {
   const rowsOf = (o, lbl) => Object.entries(o).sort((x, y) => y[1].n - x[1].n).map(([k, v]) => `<div class="row between" style="margin:6px 0"><span>${esc(lbl(k))}</span><b class="mono">${v.n} <span class="mut sm">· ${v.ord} ordered</span></b></div>`).join('');
   const max = Math.max(1, ...days.map((q) => q.n));
   frame('AUDIENCE', `<div class="gap"></div>
-    <div class="h2" style="margin-top:0">👤 Logged-in accounts · exact numbers</div>
+    <div class="h2" style="margin-top:0"> Logged-in accounts · exact numbers</div>
     <div class="stats">
       <div class="stat"><div class="l">Accounts</div><div class="v">${A.length}</div></div>
       <div class="stat"><div class="l">Active now</div><div class="v" style="color:var(--ok)">${aNow}</div><div class="mut sm">last 5 minutes</div></div>
@@ -975,7 +975,7 @@ function viewAudience() {
       <div class="stat"><div class="l">Joined this week</div><div class="v">${aWeek}</div></div>
     </div>
     <div class="mut sm" style="margin-top:6px">Active today: ${aActiveToday}. Accounts are counted once each, on any phone.</div>
-    <div class="h2">🕶 Visitors without an account · rough numbers</div>
+    <div class="h2"> Visitors without an account · rough numbers</div>
     <div class="stats">
       <div class="stat"><div class="l">Opened today</div><div class="v">~${gToday}</div></div>
       <div class="stat"><div class="l">Opened last hour</div><div class="v">~${gHour}</div></div>
@@ -1021,7 +1021,7 @@ function viewNotify() {
       ? '<div>Demo mode: alerts show up in the shop app on this device.</div>'
       : `<div><b class="mono" style="font-size:24px">${subs}</b> phones will get your alert</div>`}</div>
     <div class="h2">Send an alert to all customers</div>
-    <label class="f"><span>Title</span><input class="in" id="nT" placeholder="🔥 New print just dropped"></label>
+    <label class="f"><span>Title</span><input class="in" id="nT" placeholder=" New print just dropped"></label>
     <label class="f"><span>Message</span><textarea class="in" id="nB" placeholder="Limited stock — grab yours"></textarea></label>
     <label class="f"><span>About a product (optional)</span><select class="in" id="nP"><option value="">—</option>${S.products.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label>
     <div class="gap"></div><button class="btn pri block" data-act="sendNotify">Send alert</button>
@@ -1071,12 +1071,12 @@ function viewSettings() {
     <div class="card" id="blkList">${blockedHtml()}</div>
     <p class="mut sm">Block someone from an order or a request. A blocked phone number or device cannot send orders, requests or messages. They can still browse.</p>
     <div class="h2">Backup</div>
-    <button class="btn block" data-act="bkOrders">⬇ Orders (spreadsheet)</button><div class="gap-s"></div>
-    <button class="btn block" data-act="bkCust">⬇ Customers (spreadsheet)</button><div class="gap-s"></div>
-    <button class="btn block" data-act="bkAll">⬇ Everything (full backup file)</button>
+    <button class="btn block" data-act="bkOrders"> Orders (spreadsheet)</button><div class="gap-s"></div>
+    <button class="btn block" data-act="bkCust"> Customers (spreadsheet)</button><div class="gap-s"></div>
+    <button class="btn block" data-act="bkAll"> Everything (full backup file)</button>
     <p class="mut sm">Do this now and then, so you always have your own copy. The full file holds products, orders, requests, chats, settings and counts (photos too, so it can be big).</p>
     <div class="h2">This phone</div>
-    ${B.pushAvailable ? `<button class="btn block" data-act="pushAdmin">${B.pushEnabled('admin') ? '🔔 Alerts are on' : '🔔 Turn on alerts for new orders & messages'}</button><div class="gap-s"></div>` : ''}<button class="btn block" data-act="copyShop">🔗 Copy customer shop link</button>
+    ${B.pushAvailable ? `<button class="btn block" data-act="pushAdmin">${B.pushEnabled('admin') ? ' Alerts are on' : ' Turn on alerts for new orders & messages'}</button><div class="gap-s"></div>` : ''}<button class="btn block" data-act="copyShop"> Copy customer shop link</button>
     <div class="gap-s"></div><button class="btn bad block" data-act="logout">Sign out</button>
     ${B.mode === 'demo' ? `<div class="gap-s"></div><button class="btn ghost block sm" data-act="wipe">Reset demo data</button>` : ''}`);
 }
@@ -1145,7 +1145,7 @@ document.addEventListener('click', async (e) => {
       toast('Counts reset');
     }
     if (a === 'openShop') window.open(new URL('./', location.href).href, '_blank');
-    if (a === 'theme') { setTheme(getTheme() === 'light' ? 'dark' : 'light'); b.textContent = themeIcon(); }
+    if (a === 'theme') { setTheme(getTheme() === 'light' ? 'dark' : 'light'); b.innerHTML = themeIcon(); }
     if (a === 'copyTagged') {
       const tag = ($('#lkTag').value || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 30);
       if (!tag) return toast('Type a short tag first, for example tiktok-video1');
@@ -1154,7 +1154,7 @@ document.addEventListener('click', async (e) => {
     if (a === 'copyShop') { await copy(new URL('./', location.href).href); toast('Shop link copied'); }
     if (a === 'pushAdmin') {
       const r = await B.enablePush('admin');
-      toast(r.ok ? '🔔 Alerts on' : r.reason === 'denied' ? 'Alerts are blocked in your phone settings' : r.reason === 'no-vapid' ? 'Add your vapidKey to config.js first' : 'Alerts are not available here. On iPhone: Share > Add to Home Screen, then open from there.', 5000);
+      toast(r.ok ? ' Alerts on' : r.reason === 'denied' ? 'Alerts are blocked in your phone settings' : r.reason === 'no-vapid' ? 'Add your vapidKey to config.js first' : 'Alerts are not available here. On iPhone: Share > Add to Home Screen, then open from there.', 5000);
       render();
     }
     if (a === 'presetPaypal') {
@@ -1198,11 +1198,11 @@ document.addEventListener('click', async (e) => {
       const pid = $('#nP').value;
       b.disabled = true;
       await B.add('broadcasts', { title, body: $('#nB').value.trim(), productId: pid || '', at: Date.now() });
-      toast('Alert sent 🔔'); $('#nT').value = ''; $('#nB').value = ''; b.disabled = false;
+      toast('Alert sent '); $('#nT').value = ''; $('#nB').value = ''; b.disabled = false;
     }
   } catch (err) { console.error(err); toast('Error: ' + (err.code || err.message)); }
 });
-globalThis.addEventListener('gewy:push', (e) => toast('🔔 ' + [e.detail.title, e.detail.body].filter(Boolean).join(' — '), 6000));
+globalThis.addEventListener('gewy:push', (e) => toast(' ' + [e.detail.title, e.detail.body].filter(Boolean).join(' — '), 6000));
 // Re-draw the current screen after a sheet closes, so it shows anything that changed meanwhile.
 document.addEventListener('gewy:sheetclosed', () => { if (S.user && !document.querySelector('.sheet-back') && S.view !== 'settings' && S.view !== 'notify') render(); });
 
@@ -1217,7 +1217,7 @@ function startData() {
   S.stops.push(B.watch('modelLinks', (r) => { S.modelLinks = r; }));
   S.stops.push(B.watchDoc('settings', 'shop', (d) => { S.settings = d || {}; refresh(['home', 'filaments', 'products']); }));
   S.stops.push(B.watch('orders', (r) => {
-    if (known.orders) r.filter((o) => !known.orders.has(o.id) && o.source !== 'manual').forEach((o) => toast(`📦 New order ${o.no} · ${eur(o.total)}`, 6000));
+    if (known.orders) r.filter((o) => !known.orders.has(o.id) && o.source !== 'manual').forEach((o) => toast(` New order ${o.no} · ${eur(o.total)}`, 6000));
     known.orders = new Set(r.map((o) => o.id));
     S.orders = r; refresh(['home', 'orders', 'money', 'delivery']);
   }));
@@ -1225,8 +1225,8 @@ function startData() {
     if (known.requests) {
       r.forEach((q) => {
         const prev = known.requests.get(q.id);
-        if (!prev) toast(`✏️ New custom request: ${q.title}`, 6000);
-        else if (q.lastFrom === 'customer' && (q.updatedAt || 0) > prev) toast(`💬 ${q.name}: new message`, 5000);
+        if (!prev) toast(` New custom request: ${q.title}`, 6000);
+        else if (q.lastFrom === 'customer' && (q.updatedAt || 0) > prev) toast(` ${q.name}: new message`, 5000);
       });
     }
     known.requests = new Map(r.map((q) => [q.id, q.updatedAt || 0]));

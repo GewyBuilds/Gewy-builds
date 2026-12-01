@@ -4,7 +4,7 @@ import { startWelcome, greeting, welcomeBack } from './shared/welcome.js';
 import { cacheGet, cacheSet } from './shared/cache.js';
 import { HANDOFF_DEF, COURIER_DEF, parseAreas } from './shared/areas.js';
 import { filamentsOf, optionsOf, stockOf, lineOut, wasPrice, pctOff } from './shared/stock.js';
-import { $, $$, esc, eur, toast, sheet, ago, copy, fillPayLink, waNumber, getTheme, setTheme, themeIcon } from './shared/ui.js';
+import { $, $$, esc, eur, toast, sheet, ago, copy, fillPayLink, waNumber, getTheme, setTheme, themeIcon, icon } from './shared/ui.js';
 
 const CFG = globalThis.GEWY_CONFIG || {};
 
@@ -79,6 +79,7 @@ const DICT = {
     logout: 'Log out', loggedAs: 'Logged in as', verified: 'Email verified', notVerified: 'Email not verified yet', resend: 'Send the verification email again', verifySent: 'Verification email sent', accDone: 'Account created!',
     accNudge: 'Create a free account to keep your orders on any phone.', accNew: 'No account yet?', accHave: 'Already have an account?', typeEmail: 'Type your email first.',
     e_exists: 'This email already has an account. Try logging in.', e_email: 'Please enter a valid email.', e_weak: 'The password needs at least 6 characters.', e_bad: 'Wrong email or password.', e_many: 'Too many tries. Please wait a few minutes.', e_net: 'No connection. Please try again.', e_err: 'Something went wrong. Please try again.',
+    wzName: 'What is your name?', wzPhone: 'Which number can we reach you on?', wzPhoneHint: 'Choose one of your saved numbers, or add a new one (up to 3).', wzWhere: 'Where should it go?', wzReview: 'Review and confirm', wzStep: 'Step {n} of {m}', wzPickPhone: 'Choose or add a phone number first.', back: 'Back', close: 'Close',
     phoneBoxHint: 'Box Now will text your pickup code to this number.', phoneOk: 'I checked: this number is correct and can receive SMS.', phoneNeeded: 'Please confirm your phone number is correct.',
     waOrder: 'Send order on WhatsApp', msgUs: 'Message us about this order', tracking: 'Tracking number', track: 'Track parcel', copyNo: 'Copy', boxCode: 'Box Now will text the pickup code to {p} when your parcel is in the locker.',
   },
@@ -151,6 +152,7 @@ const DICT = {
     logout: 'Αποσύνδεση', loggedAs: 'Συνδεδεμένος ως', verified: 'Το email επιβεβαιώθηκε', notVerified: 'Το email δεν έχει επιβεβαιωθεί ακόμα', resend: 'Αποστολή ξανά του email επιβεβαίωσης', verifySent: 'Το email επιβεβαίωσης στάλθηκε', accDone: 'Ο λογαριασμός δημιουργήθηκε!',
     accNudge: 'Φτιάξε δωρεάν λογαριασμό για να βλέπεις τις παραγγελίες σου από οποιοδήποτε κινητό.', accNew: 'Δεν έχεις λογαριασμό;', accHave: 'Έχεις ήδη λογαριασμό;', typeEmail: 'Γράψε πρώτα το email σου.',
     e_exists: 'Αυτό το email έχει ήδη λογαριασμό. Δοκίμασε σύνδεση.', e_email: 'Γράψε ένα έγκυρο email.', e_weak: 'Ο κωδικός θέλει τουλάχιστον 6 χαρακτήρες.', e_bad: 'Λάθος email ή κωδικός.', e_many: 'Πολλές προσπάθειες. Περίμενε λίγα λεπτά.', e_net: 'Δεν υπάρχει σύνδεση. Δοκίμασε ξανά.', e_err: 'Κάτι πήγε στραβά. Δοκίμασε ξανά.',
+    wzName: 'Πώς σε λένε;', wzPhone: 'Σε ποιο νούμερο μπορούμε να σε βρούμε;', wzPhoneHint: 'Διάλεξε ένα από τα αποθηκευμένα νούμερα ή πρόσθεσε νέο (έως 3).', wzWhere: 'Πού να πάει;', wzReview: 'Έλεγχος και επιβεβαίωση', wzStep: 'Βήμα {n} από {m}', wzPickPhone: 'Διάλεξε ή πρόσθεσε πρώτα ένα τηλέφωνο.', back: 'Πίσω', close: 'Κλείσιμο',
     phoneBoxHint: 'Το Box Now θα στείλει τον κωδικό παραλαβής με SMS σε αυτό το νούμερο.', phoneOk: 'Το έλεγξα: το νούμερο είναι σωστό και δέχεται SMS.', phoneNeeded: 'Επιβεβαίωσε ότι το τηλέφωνό σου είναι σωστό.',
     waOrder: 'Αποστολή παραγγελίας στο WhatsApp', msgUs: 'Μήνυμα για αυτή την παραγγελία', tracking: 'Αριθμός αποστολής', track: 'Παρακολούθηση δέματος', copyNo: 'Αντιγραφή', boxCode: 'Το Box Now θα στείλει τον κωδικό παραλαβής στο {p} όταν το δέμα φτάσει στο locker.',
   },
@@ -183,16 +185,16 @@ const getPhones = () => { const a = profile().phones; return Array.isArray(a) ? 
 const setPhones = (a) => localStorage.setItem('gewy:profile', JSON.stringify({ ...profile(), phones: a.slice(0, 3) }));
 const phoneChips = (forId, cur) => {
   const a = getPhones();
-  return `<div class="chips" data-phones="${forId}" style="margin-bottom:8px">${a.map((n) => `<button type="button" class="pill${n === cur ? ' on' : ''}" data-act="usePhone" data-for="${forId}" data-n="${esc(n)}">📞 ${esc(n)}</button>`).join('')}${a.length < 3 ? `<button type="button" class="pill" data-act="addPhone" data-for="${forId}">＋ ${esc(t('addNumber'))}</button>` : ''}</div>`;
+  return `<div class="chips" data-phones="${forId}" style="margin-bottom:8px">${a.map((n) => `<button type="button" class="pill${n === cur ? ' on' : ''}" data-act="usePhone" data-for="${forId}" data-n="${esc(n)}">${esc(n)}</button>`).join('')}${a.length < 3 ? `<button type="button" class="pill" data-act="addPhone" data-for="${forId}">＋ ${esc(t('addNumber'))}</button>` : ''}</div>`;
 };
 const refreshChips = (forId) => { const el = document.querySelector(`[data-phones="${forId}"]`), inp = document.getElementById(forId); if (el && inp) el.outerHTML = phoneChips(forId, inp.value.trim()); };
 function openAddPhone(done) {
-  const s = sheet(`<div class="hd"><div class="ttl">📞 ${esc(t('addNumber'))}</div><button class="xbtn" data-close>✕</button></div><div id="apB"></div>`);
+  const s = sheet(`<div class="hd"><div class="ttl">${esc(t('addNumber'))}</div><button class="xbtn" data-close>✕</button></div><div id="apB"></div>`);
   const step1 = (v) => {
     $('#apB', s.el).innerHTML = `<p class="mut">${esc(t('addNumberHint'))}</p><input class="in" id="apN" type="tel" inputmode="tel" autocomplete="tel" placeholder="69XXXXXXXX" value="${esc(v || '')}"><div class="gap"></div><button class="btn pri block" data-a="go">${esc(t('cont'))}</button>`;
   };
   const step2 = (n) => {
-    $('#apB', s.el).innerHTML = `<p class="mut">${esc(t('isYourNumber'))}</p><div class="card" style="text-align:center"><b class="mono" style="font-size:26px">${esc(n)}</b></div><p class="mut sm">${esc(t('numberWrongHint'))}</p><button class="btn pri block" data-a="yes" data-n="${esc(n)}">✅ ${esc(t('yesMine'))}</button><div class="gap-s"></div><button class="btn block" data-a="fix" data-n="${esc(n)}">✏️ ${esc(t('fixIt'))}</button>`;
+    $('#apB', s.el).innerHTML = `<p class="mut">${esc(t('isYourNumber'))}</p><div class="card" style="text-align:center"><b class="mono" style="font-size:26px">${esc(n)}</b></div><p class="mut sm">${esc(t('numberWrongHint'))}</p><button class="btn pri block" data-a="yes" data-n="${esc(n)}">${esc(t('yesMine'))}</button><div class="gap-s"></div><button class="btn block" data-a="fix" data-n="${esc(n)}">${esc(t('fixIt'))}</button>`;
   };
   step1('');
   s.el.addEventListener('click', (e) => {
@@ -208,7 +210,7 @@ function openAddPhone(done) {
   });
 }
 function openMyNumbers() {
-  const s = sheet(`<div class="hd"><div class="ttl">⚙️ ${esc(t('myNumbers'))}</div><button class="xbtn" data-close>✕</button></div><div id="mnB"></div>`);
+  const s = sheet(`<div class="hd"><div class="ttl">${esc(t('myNumbers'))}</div><button class="xbtn" data-close>✕</button></div><div id="mnB"></div>`);
   const draw = () => {
     const a = getPhones();
     $('#mnB', s.el).innerHTML = `<p class="mut sm">${esc(t('myNumbersHint'))}</p>${a.length ? a.map((n, i) => `<div class="card row between"><b class="mono">${esc(n)}</b><button class="btn sm" data-a="rm" data-i="${i}">✕</button></div>`).join('') : `<div class="mut">${esc(t('noNumbers'))}</div>`}<div class="gap"></div>${a.length < 3 ? `<button class="btn pri block" data-a="add">＋ ${esc(t('addNumber'))}</button>` : `<div class="mut sm" style="text-align:center">${esc(t('maxNumbers'))}</div>`}`;
@@ -263,17 +265,17 @@ function shell() {
       <div class="logo grow"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="17" width="18" height="3" rx="1.5" fill="currentColor" opacity=".35"/><rect x="3" y="12" width="18" height="3" rx="1.5" fill="currentColor" opacity=".6"/><rect x="3" y="7" width="18" height="3" rx="1.5" fill="currentColor" opacity=".85"/><rect x="3" y="2" width="18" height="3" rx="1.5" style="fill:var(--acc)"/></svg><span>${logo}</span></div>
       <button class="iconbtn" data-act="theme" id="themeBtn" aria-label="Light or dark">${themeIcon()}</button>
       <button class="iconbtn mono" data-act="lang" aria-label="Language" style="font-size:13px;font-weight:700">${lang === 'el' ? 'EN' : 'ΕΛ'}</button>
-      <button class="iconbtn${B.account() ? ' on' : ''}" data-act="account" aria-label="${esc(t('account'))}" id="accBtn">👤</button>
-      ${B.pushAvailable ? '<button class="iconbtn" data-act="bell" aria-label="Notifications" id="bellBtn">🔔</button>' : ''}
-      <button class="iconbtn" data-act="settings" aria-label="Settings">⚙️</button>
-      <button class="iconbtn" data-act="cart" aria-label="Cart">🛒<span class="dot hide" id="cartDot"></span></button>
+      <button class="iconbtn${B.account() ? ' on' : ''}" data-act="account" aria-label="${esc(t('account'))}" id="accBtn">${icon('user')}</button>
+      ${B.pushAvailable ? `<button class="iconbtn" data-act="bell" aria-label="Notifications" id="bellBtn">${icon('bell')}</button>` : ''}
+      <button class="iconbtn" data-act="settings" aria-label="Settings">${icon('gear')}</button>
+      <button class="iconbtn" data-act="cart" aria-label="Cart">${icon('cart')}<span class="dot hide" id="cartDot"></span></button>
     </div></header>
     <main class="wrap pad-nav" id="main"></main>
     <nav class="nav"><div class="wrap">
-      <button data-act="tab" data-tab="shop"><span class="e">🧩</span>${esc(t('shop'))}</button>
-      <button data-act="tab" data-tab="custom"><span class="e">✏️</span>${esc(t('custom'))}<i class="dot hide" id="dotCustom"></i></button>
-      <button data-act="tab" data-tab="orders"><span class="e">📦</span>${esc(t('orders'))}</button>
-      <button data-act="tab" data-tab="about"><span class="e">ℹ️</span>${esc(t('about'))}</button>
+      <button data-act="tab" data-tab="shop"><span class="e">${icon('grid')}</span>${esc(t('shop'))}</button>
+      <button data-act="tab" data-tab="custom"><span class="e">${icon('pencil')}</span>${esc(t('custom'))}<i class="dot hide" id="dotCustom"></i></button>
+      <button data-act="tab" data-tab="orders"><span class="e">${icon('box')}</span>${esc(t('orders'))}</button>
+      <button data-act="tab" data-tab="about"><span class="e">${icon('info')}</span>${esc(t('about'))}</button>
     </div></nav>`;
   document.documentElement.lang = lang;
   renderMain(true);
@@ -294,7 +296,7 @@ function updateChrome() {
   const dc = $('#dotCustom');
   if (dc) dc.classList.toggle('hide', !S.requests.some(isUnread));
   const bell = $('#bellBtn');
-  if (bell) bell.textContent = B.pushEnabled('shop') ? '🔔' : '🔕';
+  if (bell) bell.innerHTML = icon(B.pushEnabled('shop') ? 'bell' : 'bellOff');
 }
 
 function renderMain(swap) {
@@ -315,8 +317,8 @@ const isStandalone = () => (globalThis.matchMedia && matchMedia('(display-mode: 
 const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
 function installBtn() {
   if (isStandalone()) return '';
-  if (S.installEvt) return `<button class="btn pri sm" data-act="install">⬇ ${esc(t('install'))}</button>`;
-  if (isIOS()) return `<button class="btn pri sm" data-act="iosInstall">⬇ ${esc(t('install'))}</button>`;
+  if (S.installEvt) return `<button class="btn pri sm" data-act="install">${esc(t('install'))}</button>`;
+  if (isIOS()) return `<button class="btn pri sm" data-act="iosInstall">${esc(t('install'))}</button>`;
   return '';
 }
 
@@ -324,13 +326,13 @@ function viewShop() {
   const st = S.settings;
   const pushOn = B.pushEnabled('shop');
   const nm = (profile().name || '').trim();
-  let h = nm ? `<button class="hello" data-act="rename"><span class="wave">👋</span><span>${esc(greeting(lang, ''))}, <b>${esc(nm)}</b></span></button>` : '';
+  let h = nm ? `<button class="hello" data-act="rename"><span>${esc(greeting(lang, ''))}, <b>${esc(nm)}</b></span></button>` : '';
   h += `<section class="hero"><h2>${esc(t('heroTitle'))}</h2><div class="mut">${esc(st.about || t('heroSub'))}</div>
     ${installBtn() || B.pushAvailable ? '<div class="gap-s"></div>' : ''}
     <div class="row" style="flex-wrap:wrap">${installBtn()}
-    ${!B.pushAvailable ? '' : pushOn ? `<span class="chip ok">🔔 ${esc(t('notifyOn'))}</span>` : `<button class="btn pri sm" data-act="bell">🔔 ${esc(t('notifyBtn'))}</button>`}</div>
+    ${!B.pushAvailable ? '' : pushOn ? `<span class="chip ok">${esc(t('notifyOn'))}</span>` : `<button class="btn pri sm" data-act="bell">${esc(t('notifyBtn'))}</button>`}</div>
   </section>`;
-  if (B.mode === 'demo') h += `<div class="banner demo">🧪 <span><b>DEMO MODE</b> — data is saved only in this browser. See README to go live.</span></div>`;
+  if (B.mode === 'demo') h += `<div class="banner demo"> <span><b>DEMO MODE</b> — data is saved only in this browser. See README to go live.</span></div>`;
   h += `<div class="gap"></div>`;
   if (!S.loaded.products) return h + '<div class="grid">' + '<div class="prod skel"><div class="ph"></div><div class="meta"><i></i><i class="s"></i></div></div>'.repeat(6) + '</div>';
   if (S.busy && !S.products.length) return h + `<div class="card">${esc(t('busyShop'))}</div>${contactButtons()}`;
@@ -338,8 +340,8 @@ function viewShop() {
   const enter = !S.entered; S.entered = true;
   const bundles = S.products.filter((p) => p.bundle), singles = S.products.filter((p) => !p.bundle);
   const tab = S.shopTab === 'bundles' ? 'bundles' : 'products';
-  h += `<div class="row" style="gap:8px;margin-bottom:12px"><button class="btn${tab === 'products' ? ' pri' : ''} grow" data-act="stab" data-v="products">🧩 ${esc(t('productsT'))}</button><button class="btn${tab === 'bundles' ? ' pri' : ''} grow" data-act="stab" data-v="bundles">🎁 ${esc(t('bundlesT'))}</button></div>`;
-  h += `<input class="in" id="shopQ" type="search" placeholder="🔍 ${esc(t('searchP'))}" autocomplete="off" style="margin-bottom:14px">`;
+  h += `<div class="row" style="gap:8px;margin-bottom:12px"><button class="btn${tab === 'products' ? ' pri' : ''} grow" data-act="stab" data-v="products">${esc(t('productsT'))}</button><button class="btn${tab === 'bundles' ? ' pri' : ''} grow" data-act="stab" data-v="bundles">${esc(t('bundlesT'))}</button></div>`;
+  h += `<input class="in" id="shopQ" type="search" placeholder=" ${esc(t('searchP'))}" autocomplete="off" style="margin-bottom:14px">`;
   const list = tab === 'bundles' ? bundles : singles;
   h += list.length ? `<div class="grid${enter ? ' enter' : ''}">${list.map(prodCard).join('')}</div><div class="empty hide" id="noMatch">${esc(t('noMatch'))}</div>` : `<div class="empty">${esc(tab === 'bundles' ? t('noBundles') : t('noProducts'))}</div>`;
   queueTr(list);
@@ -421,20 +423,20 @@ function prodCard(p) {
   const fresh = Date.now() - (p.createdAt || 0) < 72 * 3600 * 1000;
   const sk = skOf(p);
   return `<button class="prod${sk.out ? ' oos' : ''}" data-s="${esc((p.name + ' ' + (p.tr ? Object.values(p.tr).map((x) => (x && x.name) || '').join(' ') : '') + ' ' + (p.category || '') + ' ' + bunNames(p).join(' ')).toLowerCase())}" data-act="open" data-id="${esc(p.id)}">
-    <div class="ph">${img ? `<img src="${esc(img)}" alt="${esc(loc(p, 'name'))}" loading="lazy">` : '<div class="noimg">🧩</div>'}</div>
+    <div class="ph">${img ? `<img src="${esc(img)}" alt="${esc(loc(p, 'name'))}" loading="lazy">` : `<div class="noimg">${icon('box', 30)}</div>`}</div>
     ${sk.out ? `<span class="chip bad tag">${esc(t('soldOut'))}</span>` : sk.low ? `<span class="chip warn tag">${esc(t('lowStock'))}</span>` : fresh ? `<span class="chip acc tag">${esc(t('new'))}</span>` : ''}
     ${wasPrice(p) && !sk.out ? `<span class="chip acc off">−${pctOff(p)}%</span>` : ''}
-    <div class="meta"><div class="nm">${esc(loc(p, 'name'))}</div>${p.bundle ? `<div class="mut sm" style="font-size:11px">🎁 ${esc(bunNames(p).join(' + '))}</div>` : ''}<div class="pr">${priceHtml(p)}</div></div></button>`;
+    <div class="meta"><div class="nm">${esc(loc(p, 'name'))}</div>${p.bundle ? `<div class="mut sm" style="font-size:11px">${esc(bunNames(p).join(' + '))}</div>` : ''}<div class="pr">${priceHtml(p)}</div></div></button>`;
 }
 
 const productLink = (id) => new URL('./', location.href).href + 'index.html?p=' + encodeURIComponent(id) + '&src=share';
 async function shareProduct(p) {
   const url = productLink(p.id);
   try { if (navigator.share) { await navigator.share({ title: p.name, text: p.name + ' · ' + eur(p.price), url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-  try { await copy(url); toast('🔗 ' + t('linkCopied')); } catch { toast(url, 6000); }
+  try { await copy(url); toast(' ' + t('linkCopied')); } catch { toast(url, 6000); }
 }
 
-function openProduct(id) {
+function openProduct(id, from) {
   const p = S.products.find((x) => x.id === id);
   if (!p) return;
   B.bumpStage(1);
@@ -448,7 +450,7 @@ function openProduct(id) {
   const opts = optionsOf(p);
   let oi = opts.length ? Math.max(0, stockOf(p, S.settings).opts.findIndex((o) => !o.out)) : -1;
   const cur = () => (oi >= 0 ? opts[oi] : null);
-  const s = sheet('');
+  const s = sheet('', { page: true, from: from || null });
   const draw = () => {
     const sk = skOf(p);
     const o = oi >= 0 ? sk.opts[oi] : null;
@@ -457,23 +459,23 @@ function openProduct(id) {
     const c = cur();
     const imgs = c && c.images && c.images.length ? c.images : p.images || [];
     s.el.innerHTML = `
-    <div class="hd"><div class="ttl">${esc(loc(p, 'name'))}</div><button class="xbtn" data-close>✕</button></div>
-    ${imgs.length ? `<div class="gal">${imgs.map((u) => `<img src="${esc(u)}" alt="" data-zoom>`).join('')}${p.dims && (+p.dims.w || +p.dims.h || +p.dims.d) ? dimHtml(imgs[Math.min(+p.dims.img || 0, imgs.length - 1)], p.dims) : ''}</div>` : ''}
+    <div class="hd"><button class="xbtn" data-close aria-label="${esc(t('back'))}">${icon('back')}</button><div class="ttl">${esc(loc(p, 'name'))}</div></div>
+    ${imgs.length ? `<div class="gal">${imgs.map((u, k) => `<img src="${esc(u)}" alt="" data-zoom${k === 0 ? ' data-vt' : ''}>`).join('')}${p.dims && (+p.dims.w || +p.dims.h || +p.dims.d) ? dimHtml(imgs[Math.min(+p.dims.img || 0, imgs.length - 1)], p.dims) : ''}</div>` : ''}
     <div class="row between" style="margin-top:12px"><div class="mono" style="font-size:22px;color:var(--acc2);font-weight:800">${priceHtml(p)}${wasPrice(p) ? ` <span class="chip acc">−${pctOff(p)}%</span>` : ''}</div>${out ? `<span class="chip bad">${esc(t('soldOut'))}</span>` : low ? `<span class="chip warn">${esc(t('lowStock'))}</span>` : ''}</div>
-    ${p.bundle ? `<div class="card" style="margin-top:10px"><b>🎁 ${esc(t('includes'))}</b><ul style="margin:6px 0 0;padding-left:20px">${bunNames(p).map((n) => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}
+    ${p.bundle ? `<div class="card" style="margin-top:10px"><b>${esc(t('includes'))}</b><ul style="margin:6px 0 0;padding-left:20px">${bunNames(p).map((n) => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}
     ${loc(p, 'description') ? `<p style="white-space:pre-wrap">${esc(loc(p, 'description'))}</p>` : ''}
     ${opts.length ? `<div class="h2">${esc(t('color'))}</div><div class="chips" id="cols">${opts.map((x, i) => `<button class="pill${i === oi ? ' on' : ''}${sk.opts[i].out ? ' off' : ''}" data-a="color" data-i="${i}">${esc(x.name)}${sk.opts[i].out ? ' · ' + esc(t('soldOut')) : ''}</button>`).join('')}</div>` : ''}
     ${cu && !out ? `<div class="h2">${esc(cu.label || t('yourText'))}${cu.required === false ? '' : ' *'}</div><input class="in" id="cust" maxlength="${cmax}" value="${esc(ctext)}" autocomplete="off"><div class="mut sm" style="margin-top:4px">${esc(t('maxLetters', { n: cmax }))}</div>` : ''}
-    ${cu && cu.img && !out ? `<div class="h2">📷 ${esc(t('yourImage'))}${cu.img === 2 ? ' *' : ''}</div><div class="thumbs">${cimg ? `<div class="thumb"><img src="${cimg}" alt=""><button data-a="cimgX">✕</button></div>` : '<button class="addimg" data-a="cimgPick">＋</button>'}</div><input type="file" id="cimgF" accept="image/*" class="hide"><div class="mut sm" style="margin-top:4px">${esc(t('imageHint'))}</div>` : ''}
-    ${cu && cu.img && !out ? `<div class="h2">🎨 ${esc(t('reqColors'))} *</div>${cfils.length ? `<div class="chips" id="ccols">${cfils.map((f, i) => `<button type="button" class="pill${cpick.has(i) ? ' on' : ''}" data-a="cc" data-i="${i}">${esc(f.name)}</button>`).join('')}</div>` : `<input class="in" id="ccT" maxlength="80" placeholder="${esc(t('reqColorsP'))}">`}` : ''}
+    ${cu && cu.img && !out ? `<div class="h2">${esc(t('yourImage'))}${cu.img === 2 ? ' *' : ''}</div><div class="thumbs">${cimg ? `<div class="thumb"><img src="${cimg}" alt=""><button data-a="cimgX">✕</button></div>` : '<button class="addimg" data-a="cimgPick">＋</button>'}</div><input type="file" id="cimgF" accept="image/*" class="hide"><div class="mut sm" style="margin-top:4px">${esc(t('imageHint'))}</div>` : ''}
+    ${cu && cu.img && !out ? `<div class="h2">${esc(t('reqColors'))} *</div>${cfils.length ? `<div class="chips" id="ccols">${cfils.map((f, i) => `<button type="button" class="pill${cpick.has(i) ? ' on' : ''}" data-a="cc" data-i="${i}">${esc(f.name)}</button>`).join('')}</div>` : `<input class="in" id="ccT" maxlength="80" placeholder="${esc(t('reqColorsP'))}">`}` : ''}
     ${cu && cu.img && !out ? `<div class="card" style="margin-top:12px"><div class="row between"><span>${esc(t('youPay'))}</span><b class="mono" style="font-size:20px;color:var(--acc2)" id="ptot">${eur((+p.price || 0) * qty)}</b></div><div class="mut sm" style="margin-top:4px">${esc(t('payNote'))}</div></div>` : ''}
-    ${out ? `<div class="card" style="margin-top:12px"><b>⏳ ${esc(t('backSoon'))}</b><div class="mut sm" style="margin-top:4px">${esc(t('outNote'))}</div>
-        <div class="gap-s"></div><button class="btn pri block" data-a="pre">🔔 ${esc(t('preorder'))}</button><p class="mut sm" style="margin:8px 0 0">${esc(t('preorderHint'))}</p></div>`
+    ${out ? `<div class="card" style="margin-top:12px"><b>${esc(t('backSoon'))}</b><div class="mut sm" style="margin-top:4px">${esc(t('outNote'))}</div>
+        <div class="gap-s"></div><button class="btn pri block" data-a="pre">${esc(t('preorder'))}</button><p class="mut sm" style="margin:8px 0 0">${esc(t('preorderHint'))}</p></div>`
       : `<div class="gap"></div>
     <div class="row"><div class="qty"><button data-a="minus">−</button><span id="q">${qty}</span><button data-a="plus">+</button></div>
       <button class="btn grow" data-a="add">${esc(t('add'))}</button></div>
     <div class="gap-s"></div><button class="btn pri block" data-a="buy">${esc(t('buyNow'))}</button>`}
-    <div class="gap-s"></div><button class="btn ghost block sm" data-a="share">🔗 ${esc(t('share'))}</button>`;
+    <div class="gap-s"></div><button class="btn ghost block sm" data-a="share">${esc(t('share'))}</button>`;
   };
   draw();
   ensureTr(p, 'description').then((ok) => { if (ok && s.el.isConnected) draw(); });
@@ -580,7 +582,7 @@ function openAccount() {
   const draw = () => {
     const a = B.account();
     if (a) {
-      s.el.innerHTML = `<div class="hd"><div class="ttl">👤 ${esc(t('account'))}</div><button class="xbtn" data-close>✕</button></div>
+      s.el.innerHTML = `<div class="hd"><div class="ttl">${esc(t('account'))}</div><button class="xbtn" data-close>✕</button></div>
         <div class="card"><div class="mut sm">${esc(t('loggedAs'))}</div><b>${esc(a.email)}</b>
           <div class="chips" style="margin-top:8px"><span class="chip ${a.verified ? 'ok' : 'warn'}">${esc(a.verified ? t('verified') : t('notVerified'))}</span></div>
           ${a.verified ? '' : `<div class="gap-s"></div><button class="btn sm block" data-a="resend">${esc(t('resend'))}</button>`}</div>
@@ -589,7 +591,7 @@ function openAccount() {
       return;
     }
     const su = mode === 'signup';
-    s.el.innerHTML = `<div class="hd"><div class="ttl">👤 ${esc(t('account'))}</div><button class="xbtn" data-close>✕</button></div>
+    s.el.innerHTML = `<div class="hd"><div class="ttl">${esc(t('account'))}</div><button class="xbtn" data-close>✕</button></div>
       <p class="mut sm">${esc(t('accOptional'))} ${esc(t('accWhy'))}</p>
       <div class="chips"><button class="pill${su ? '' : ' on'}" data-a="mode" data-v="login">${esc(t('login'))}</button><button class="pill${su ? ' on' : ''}" data-a="mode" data-v="signup">${esc(t('signup'))}</button></div>
       <div class="gap-s"></div>
@@ -640,7 +642,7 @@ function openCart() {
           ${i.image ? `<img src="${esc(i.image)}" alt="">` : '<div class="sq"></div>'}
           <div class="grow"><b>${esc(i.name)}</b><div class="mono mut sm">${eur(i.price)} × ${i.qty}</div></div>
           <div class="qty"><button data-a="m" data-n="${n}">−</button><span>${i.qty}</span><button data-a="p" data-n="${n}">+</button></div>
-          <button class="xbtn" data-a="rm" data-n="${n}" aria-label="${esc(t('remove'))}">🗑</button></div>`;
+          <button class="xbtn" data-a="rm" data-n="${n}" aria-label="${esc(t('remove'))}">${icon('trash', 16)}</button></div>`;
   const parkedLine = (i, n) => {
     const back = !i.gone && !lineOut(S.products, S.settings, i);
     return `<div class="line oosl">
@@ -648,7 +650,7 @@ function openCart() {
           <div class="grow"><b>${esc(i.name)}</b><div class="mono mut sm">${eur(i.price)} × ${i.qty}</div>
             <div style="margin-top:4px">${back ? `<span class="chip ok">${esc(t('cartBack'))}</span>` : `<span class="chip bad">${esc(i.gone ? t('gone') : t('cartOut'))}</span>`}</div></div>
           ${back ? `<button class="btn sm pri" data-a="un" data-n="${n}">${esc(t('cartAddAgain'))}</button>` : ''}
-          <button class="xbtn" data-a="rm" data-n="${n}" aria-label="${esc(t('remove'))}">🗑</button></div>`;
+          <button class="xbtn" data-a="rm" data-n="${n}" aria-label="${esc(t('remove'))}">${icon('trash', 16)}</button></div>`;
   };
   const draw = () => {
     const act = S.cart.map((i, n) => [i, n]).filter(([i]) => !i.parked);
@@ -702,40 +704,83 @@ function openCheckout({ items, requestId = null, fromCart = false }) {
   let delivery = 'deliver';
   const label = st.payLabel || 'Card / PayPal / Revolut';
 
+  // phone: only from the saved numbers (max 3). Migrate an old typed one if it is valid.
+  { const ph = getPhones(); if (prof.phone && validPhone(prof.phone) && !ph.includes(prof.phone) && ph.length < 3) { ph.push(prof.phone); setPhones(ph); } }
+  const startPhone = getPhones().includes(prof.phone) ? prof.phone : (getPhones()[0] || '');
+  const STEPS = ['name', 'phone', 'how', 'where', 'via', 'review'];
+  let step = 0;
   const s = sheet(`
-    <div class="hd"><div class="ttl">${esc(t('checkout'))}</div><button class="xbtn" data-close>✕</button></div>
-    ${items.map((i) => `<div class="line">${i.image ? `<img src="${esc(i.image)}" alt="">` : '<div class="sq"></div>'}
-      <div class="grow"><b>${esc(i.name)}</b><div class="mono mut sm">× ${i.qty}</div></div><b class="mono">${eur(i.price * i.qty)}</b></div>`).join('')}
-    <div class="row between" style="margin:10px 0 4px"><span class="mut">${esc(t('total'))}</span><b class="mono" style="font-size:22px" id="totalV">${eur(total)}</b></div>
-    <div class="card hide" id="boxSum"></div>
-    <label class="f"><span class="cl"><i class="ci" style="background:#2f7de1">📍</i>${esc(t('area'))} *</span><select class="in" id="cArea">${areaOpts(areasFor('deliver'), prof.area)}</select></label>
-    <p class="mut sm" id="areaHint" style="margin:-6px 0 8px">${esc(t('areaHint'))}</p>
-    <label class="f"><span class="cl"><i class="ci" style="background:#22a866">👤</i>${esc(t('yourName'))}</span><input class="in" id="cName" autocomplete="name" value="${esc(prof.name || '')}"></label>
-    ${phoneChips('cPhone', prof.phone || '')}
-    <label class="f"><span class="cl"><i class="ci" style="background:#f0731e">📞</i>${esc(t('phone'))}</span><input class="in" id="cPhone" type="tel" autocomplete="tel" value="${esc(prof.phone || '')}" placeholder="${esc(t('phoneHint'))}"></label>
-    <div class="h2 ch"><i class="ci" style="background:#8a5cf0">💬</i>${esc(t('via'))}</div>
-    <div class="chips" id="viaRow">${[['whatsapp', 'viaWa'], ['viber', 'viaViber'], ['both', 'viaBoth']].map(([v, k]) => `<button type="button" class="pill${via === v ? ' on' : ''}" data-a="via" data-v="${v}">${esc(t(k))}</button>`).join('')}</div>
-    <p class="mut sm" style="margin:6px 0 8px">${esc(t('viaHint'))}</p>
-    <p class="mut sm hide" id="phoneHint" style="margin:-6px 0 8px">📱 ${esc(t('phoneBoxHint'))}</p>
-    <label class="check hide" id="phoneOkW"><input type="checkbox" id="phoneOk"><span class="sm">${esc(t('phoneOk'))}</span></label>
-    <div class="h2 ch"><i class="ci" style="background:#d9a210">🚚</i>${esc(t('how'))}</div>
-    <div class="opt on" data-a="dl" data-v="deliver"><i class="rd"></i><div><b>${esc(t('deliver'))}</b><span class="mut sm">${esc(t('deliverDesc'))}</span></div></div>
-    <div class="opt" data-a="dl" data-v="meetup"><i class="rd"></i><div><b>${esc(t('meetup'))}</b><span class="mut sm">${esc(t('meetupDesc'))}</span></div></div>
-    ${boxOn ? `<div class="opt" data-a="dl" data-v="boxnow"><i class="rd"></i><div><b>📦 ${esc(t('boxnow'))}</b><span class="mut sm">${esc(t('boxnowDesc'))}</span></div></div>` : ''}
-    <label class="f"><span class="cl" id="addrW"><i class="ci" style="background:#d9486b">🏠</i><b id="addrL">${esc(t('address'))}</b></span><input class="in" id="cAddr" autocomplete="street-address" value="${esc(prof.address || '')}"></label>
-    <label class="f"><span class="cl"><i class="ci" style="background:#5b6b82">📝</i>${esc(t('note'))}</span><input class="in" id="cNote"></label>
-    <div id="paySec"><div class="h2 ch"><i class="ci" style="background:#22a866">💳</i>${esc(t('payHow'))}</div>
-    ${canHandoff ? `<div class="opt${pay === 'handoff' ? ' on' : ''}" data-a="pay" data-v="handoff"><i class="rd"></i><div><b>${esc(t('payHandoff'))}</b><span class="mut sm">${esc(st.handoffNote || t('payHandoffDesc'))}</span></div></div>` : ''}
-    ${canOnline ? `<div class="opt${pay === 'online' ? ' on' : ''}" data-a="pay" data-v="online"><i class="rd"></i><div><b>${esc(t('payOnline'))}</b><span class="mut sm">${esc(t('payOnlineDesc', { label }))}</span></div></div>` : ''}</div>
-    ${agreeBox()}
+    <div class="hd"><button class="xbtn" data-a="back" id="bkBtn" aria-label="${esc(t('back'))}">&#8249;</button><div class="ttl">${esc(t('checkout'))}</div><button class="xbtn" data-close aria-label="${esc(t('close'))}">&#10005;</button></div>
+    <div class="wz-bar"><i id="wzFill"></i></div>
+    <div class="mut sm wz-cnt" id="wzCnt"></div>
+    <div class="wz-pane" data-step="0"><h3 class="wz-h">${esc(t('wzName'))}</h3>
+      <input class="in" id="cName" autocomplete="name" value="${esc(prof.name || '')}" placeholder="${esc(t('yourName'))}"></div>
+    <div class="wz-pane" data-step="1"><h3 class="wz-h">${esc(t('wzPhone'))}</h3>
+      <input type="hidden" id="cPhone" value="${esc(startPhone)}">
+      <p class="mut sm" style="margin:0 0 10px">${esc(t('wzPhoneHint'))}</p>
+      ${phoneChips('cPhone', startPhone)}</div>
+    <div class="wz-pane" data-step="2"><h3 class="wz-h">${esc(t('how'))}</h3>
+      <div class="opt on" data-a="dl" data-v="deliver"><i class="rd"></i><div><b>${esc(t('deliver'))}</b><span class="mut sm">${esc(t('deliverDesc'))}</span></div></div>
+      <div class="opt" data-a="dl" data-v="meetup"><i class="rd"></i><div><b>${esc(t('meetup'))}</b><span class="mut sm">${esc(t('meetupDesc'))}</span></div></div>
+      ${boxOn ? `<div class="opt" data-a="dl" data-v="boxnow"><i class="rd"></i><div><b>${esc(t('boxnow'))}</b><span class="mut sm">${esc(t('boxnowDesc'))}</span></div></div>` : ''}</div>
+    <div class="wz-pane" data-step="3"><h3 class="wz-h">${esc(t('wzWhere'))}</h3>
+      <label class="f"><span>${esc(t('area'))} *</span><select class="in" id="cArea">${areaOpts(areasFor('deliver'), prof.area)}</select></label>
+      <p class="mut sm" id="areaHint" style="margin:6px 0 0">${esc(t('areaHint'))}</p>
+      <label class="f"><span id="addrL">${esc(t('address'))}</span><input class="in" id="cAddr" autocomplete="street-address" value="${esc(prof.address || '')}"></label>
+      <p class="mut sm hide" id="phoneHint" style="margin:10px 0 0">${esc(t('phoneBoxHint'))}</p>
+      <label class="check hide" id="phoneOkW"><input type="checkbox" id="phoneOk"><span class="sm">${esc(t('phoneOk'))}</span></label></div>
+    <div class="wz-pane" data-step="4"><h3 class="wz-h">${esc(t('via'))}</h3>
+      <div class="chips" id="viaRow">${[['whatsapp', 'viaWa'], ['viber', 'viaViber'], ['both', 'viaBoth']].map(([v, k]) => `<button type="button" class="pill${via === v ? ' on' : ''}" data-a="via" data-v="${v}">${esc(t(k))}</button>`).join('')}</div>
+      <p class="mut sm" style="margin:10px 0 0">${esc(t('viaHint'))}</p></div>
+    <div class="wz-pane" data-step="5"><h3 class="wz-h">${esc(t('wzReview'))}</h3>
+      ${items.map((i) => `<div class="line">${i.image ? `<img src="${esc(i.image)}" alt="">` : '<div class="sq"></div>'}
+        <div class="grow"><b>${esc(i.name)}</b><div class="mono mut sm">&times; ${i.qty}</div></div><b class="mono">${eur(i.price * i.qty)}</b></div>`).join('')}
+      <div class="row between" style="margin:10px 0 4px"><span class="mut">${esc(t('total'))}</span><b class="mono" style="font-size:22px" id="totalV">${eur(total)}</b></div>
+      <div class="card hide" id="boxSum"></div>
+      <label class="f"><span>${esc(t('note'))}</span><input class="in" id="cNote"></label>
+      <div id="paySec"><div class="h2">${esc(t('payHow'))}</div>
+      ${canHandoff ? `<div class="opt${pay === 'handoff' ? ' on' : ''}" data-a="pay" data-v="handoff"><i class="rd"></i><div><b>${esc(t('payHandoff'))}</b><span class="mut sm">${esc(st.handoffNote || t('payHandoffDesc'))}</span></div></div>` : ''}
+      ${canOnline ? `<div class="opt${pay === 'online' ? ' on' : ''}" data-a="pay" data-v="online"><i class="rd"></i><div><b>${esc(t('payOnline'))}</b><span class="mut sm">${esc(t('payOnlineDesc', { label }))}</span></div></div>` : ''}</div>
+      ${agreeBox()}
+      <p class="mut sm" style="text-align:center;margin:12px 0 0">${esc(t('trust'))}</p></div>
     <div class="gap"></div>
-    <button class="btn pri block" data-a="place" id="placeBtn">${esc(t('placeOrder'))} · ${eur(total)}</button>
-    <p class="mut sm" style="text-align:center">${esc(t('trust'))}</p>`);
+    <button class="btn pri block" data-a="next" id="nextBtn">${esc(t('cont'))}</button>
+    <button class="btn pri block hide" data-a="place" id="placeBtn">${esc(t('placeOrder'))} &middot; ${eur(total)}</button>`);
+
+  const paneOk = (n) => {
+    const v = (id) => ($(id, s.el) ? $(id, s.el).value.trim() : '');
+    if (n === 0) return v('#cName') ? '' : t('fillRequired');
+    if (n === 1) return validPhone(v('#cPhone')) ? '' : t('wzPickPhone');
+    if (n === 3) {
+      if (!v('#cArea')) return t('areaNeeded');
+      if (delivery !== 'meetup' && !v('#cAddr')) return t('needAddress');
+      if (delivery === 'boxnow' && !$('#phoneOk', s.el).checked) return t('phoneNeeded');
+    }
+    return '';
+  };
+  const show = (n, dir = 1) => {
+    step = Math.max(0, Math.min(STEPS.length - 1, n));
+    $$('.wz-pane', s.el).forEach((el) => {
+      const on = +el.dataset.step === step;
+      el.classList.toggle('on', on);
+      if (on) { el.classList.remove('fwd', 'bwd'); void el.offsetWidth; el.classList.add(dir < 0 ? 'bwd' : 'fwd'); }
+    });
+    $('#wzFill', s.el).style.width = ((step + 1) / STEPS.length * 100) + '%';
+    $('#wzCnt', s.el).textContent = t('wzStep', { n: step + 1, m: STEPS.length });
+    $('#bkBtn', s.el).style.visibility = step === 0 ? 'hidden' : 'visible';
+    $('#nextBtn', s.el).classList.toggle('hide', step === STEPS.length - 1);
+    $('#placeBtn', s.el).classList.toggle('hide', step !== STEPS.length - 1);
+    s.el.scrollTop = 0;
+  };
+  show(0);
+
 
   s.el.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-a]');
     if (!b) return;
     const a = b.dataset.a;
+    if (a === 'next') { const m = paneOk(step); if (m) return toast(m, 4000); show(step + 1, 1); return; }
+    if (a === 'back') { if (step > 0) show(step - 1, -1); return; }
     if (a === 'dl') {
       delivery = b.dataset.v;
       $$('[data-a=dl]', s.el).forEach((x) => x.classList.toggle('on', x === b));
@@ -774,6 +819,7 @@ function openCheckout({ items, requestId = null, fromCart = false }) {
       const address = $('#cAddr', s.el).value.trim();
       const note = $('#cNote', s.el).value.trim();
       const area = $('#cArea', s.el).value;
+      for (const n of [0, 1, 3]) { const m = paneOk(n); if (m) { show(n, -1); return toast(m, 4000); } }
       if (!area) return toast(t('areaNeeded'));
       if (!$('#agree', s.el).checked) return toast(t('agreeNeeded'));
       if (!name || !phone) return toast(t('fillRequired'));
@@ -805,7 +851,7 @@ function openCheckout({ items, requestId = null, fromCart = false }) {
         { const ph = getPhones(); if (phone && !ph.includes(phone) && validPhone(phone) && ph.length < 3) ph.push(phone); localStorage.setItem('gewy:profile', JSON.stringify({ ...profile(), name, phone, address, area, via, phones: ph })); }
         B.touchDevice({ visit: false, area });
         if (requestId) {
-          await B.add('messages', { requestId, ownerUid: B.uid(), from: 'customer', text: `✅ ${t('approve')} — ${order.no}`, at: Date.now() });
+          await B.add('messages', { requestId, ownerUid: B.uid(), from: 'customer', text: ` ${t('approve')} — ${order.no}`, at: Date.now() });
           await B.set('requests', requestId, { status: 'approved', updatedAt: Date.now(), lastFrom: 'customer' });
         }
         if (fromCart) { S.cart = S.cart.filter((i) => i.parked); saveCart(); updateChrome(); }
@@ -858,8 +904,8 @@ function payUrl(order) {
 function contactButtons() {
   const ph = contact().phone;
   if (!ph) return '';
-  return `<div class="row" style="margin-top:10px"><a class="btn sm grow" href="tel:${esc(ph.replace(/[^\d+]/g, ''))}">📞 ${esc(t('call'))}</a>
-    <a class="btn sm grow" target="_blank" rel="noopener" href="https://wa.me/${waNumber(ph)}">💬 ${esc(t('whatsapp'))}</a></div>`;
+  return `<div class="row" style="margin-top:10px"><a class="btn sm grow" href="tel:${esc(ph.replace(/[^\d+]/g, ''))}">${esc(t('call'))}</a>
+    <a class="btn sm grow" target="_blank" rel="noopener" href="https://wa.me/${waNumber(ph)}">${esc(t('whatsapp'))}</a></div>`;
 }
 
 function showPlaced(o) {
@@ -871,10 +917,10 @@ function showPlaced(o) {
     ${url ? `<div class="card" style="margin-top:12px"><div class="row between"><span class="mut">${esc(t('payAmount'))}</span><b class="mono" style="font-size:22px">${eur(dep ? o.deposit : o.total)}</b></div>
         ${dep ? `<div class="row between" style="margin-top:6px"><span class="mut">${esc(t('balLeft'))}</span><b class="mono">${eur(o.balance)}</b></div><p class="mut sm" style="margin:8px 0 0">${esc(t('depNote'))}</p>` : ''}
         <p class="mut sm" style="margin:8px 0 12px">${esc(t('payNote'))}</p>
-        <a class="btn pri block" href="${esc(url)}" rel="noopener">💳 ${esc(t('payNow'))} · ${eur(dep ? o.deposit : o.total)}</a>
+        <a class="btn pri block" href="${esc(url)}" rel="noopener">${esc(t('payNow'))} · ${eur(dep ? o.deposit : o.total)}</a>
         <p class="mut sm" style="margin:10px 0 0">${esc(t('savedInOrders'))}</p></div>`
       : `<div class="card" style="margin-top:12px">${esc(t('handoffThanks'))}</div>`}
-    ${orderWaUrl(o) ? `<a class="btn block" style="margin-top:10px" target="_blank" rel="noopener" href="${esc(orderWaUrl(o))}">💬 ${esc(t('waOrder'))}</a>` : ''}
+    ${orderWaUrl(o) ? `<a class="btn block" style="margin-top:10px" target="_blank" rel="noopener" href="${esc(orderWaUrl(o))}">${esc(t('waOrder'))}</a>` : ''}
     ${contactButtons()}
     <div class="gap"></div><button class="btn block" data-close>${esc(t('done'))}</button>`);
   try { navigator.vibrate && navigator.vibrate([12, 40, 12]); } catch { /* ignore */ }
@@ -901,7 +947,7 @@ function orderWaUrl(o) {
 function viewOrders() {
   const rows = [...S.orders].sort((a, b) => b.createdAt - a.createdAt);
   if (!rows.length) return `<div class="h1">${esc(t('orders'))}</div><div class="empty">${esc(t('noOrders'))}</div>`;
-  const nudge = B.account() ? '' : `<div class="banner">👤 <span class="grow">${esc(t('accNudge'))}</span><button class="btn sm pri" data-act="account">${esc(t('signup'))}</button></div><div class="gap"></div>`;
+  const nudge = B.account() ? '' : `<div class="banner"> <span class="grow">${esc(t('accNudge'))}</span><button class="btn sm pri" data-act="account">${esc(t('signup'))}</button></div><div class="gap"></div>`;
   return `<div class="h1">${esc(t('orders'))}</div>${nudge}` + rows.map((o) => {
     const dep = o.payMethod === 'deposit';
     const url = (o.payMethod === 'online' ? o.payStatus !== 'paid' : dep && o.payStatus === 'unpaid') && o.status !== 'cancelled' ? payUrl(o) : '';
@@ -916,9 +962,9 @@ function viewOrders() {
       ${dep && o.payStatus !== 'paid' ? `<div class="mut sm" style="margin-top:4px">${esc(t('balLeft'))}: <b class="mono">${eur(o.payStatus === 'deposit' ? o.balance : o.total)}</b></div>` : ''}
       ${o.tracking ? `<div class="card" style="margin-top:10px;padding:10px"><div class="mut sm">${esc(t('tracking'))}</div>
         <div class="row between" style="gap:8px;flex-wrap:wrap"><b class="mono">${esc(o.tracking)}</b><span class="row" style="gap:6px"><button class="btn sm" data-act="copyTrack" data-v="${esc(o.tracking)}">${esc(t('copyNo'))}</button><a class="btn sm pri" target="_blank" rel="noopener" href="${esc(trackUrl(o))}">${esc(t('track'))}</a></span></div></div>` : ''}
-      ${o.delivery === 'boxnow' && !['delivered', 'cancelled'].includes(o.status) ? `<p class="mut sm" style="margin:8px 0 0">📱 ${esc(t('boxCode', { p: (o.customer && o.customer.phone) || '' }))}</p>` : ''}
-      ${url ? `<a class="btn pri block" style="margin-top:10px" href="${esc(url)}" rel="noopener">💳 ${esc(t('payNow'))} · ${eur(dep ? o.deposit : o.total)}</a>` : ''}
-      ${wa ? `<a class="btn sm block" style="margin-top:8px" target="_blank" rel="noopener" href="${esc(wa)}">💬 ${esc(t('msgUs'))}</a>` : ''}
+      ${o.delivery === 'boxnow' && !['delivered', 'cancelled'].includes(o.status) ? `<p class="mut sm" style="margin:8px 0 0">${esc(t('boxCode', { p: (o.customer && o.customer.phone) || '' }))}</p>` : ''}
+      ${url ? `<a class="btn pri block" style="margin-top:10px" href="${esc(url)}" rel="noopener">${esc(t('payNow'))} · ${eur(dep ? o.deposit : o.total)}</a>` : ''}
+      ${wa ? `<a class="btn sm block" style="margin-top:8px" target="_blank" rel="noopener" href="${esc(wa)}">${esc(t('msgUs'))}</a>` : ''}
     </div>`;
   }).join('') + contactButtons();
 }
@@ -928,27 +974,27 @@ function viewAbout() {
   const st = S.settings, c = contact();
   const hand = areasFor('deliver'), cour = areasFor('boxnow');
   const btns = [
-    c.phone ? `<a class="btn sm grow" style="white-space:nowrap" target="_blank" rel="noopener" href="https://wa.me/${waNumber(c.phone)}">💬 ${esc(t('whatsapp'))}</a>` : '',
-    c.phone ? `<a class="btn sm grow" style="white-space:nowrap" href="tel:${esc(String(c.phone).replace(/[^\d+]/g, ''))}">📞 ${esc(t('call'))}</a>` : '',
-    c.email ? `<a class="btn sm grow" style="white-space:nowrap" href="mailto:${esc(c.email)}">✉️ ${esc(t('aboutEmail'))}</a>` : '',
+    c.phone ? `<a class="btn sm grow" style="white-space:nowrap" target="_blank" rel="noopener" href="https://wa.me/${waNumber(c.phone)}">${esc(t('whatsapp'))}</a>` : '',
+    c.phone ? `<a class="btn sm grow" style="white-space:nowrap" href="tel:${esc(String(c.phone).replace(/[^\d+]/g, ''))}">${esc(t('call'))}</a>` : '',
+    c.email ? `<a class="btn sm grow" style="white-space:nowrap" href="mailto:${esc(c.email)}">${esc(t('aboutEmail'))}</a>` : '',
   ].join('');
   return `<div class="h1">${esc(t('aboutH'))}</div>
     <div class="card" style="white-space:pre-wrap">${esc(st.aboutStory || t('aboutDefault'))}</div>
     <div class="h2">${esc(t('aboutContact'))}</div>
-    <div class="card">${c.phone ? `<div class="mono">📞 ${esc(c.phone)}</div>` : ''}${c.email ? `<div class="mono">✉️ ${esc(c.email)}</div>` : ''}
+    <div class="card">${c.phone ? `<div class="mono">${esc(c.phone)}</div>` : ''}${c.email ? `<div class="mono">${esc(c.email)}</div>` : ''}
       <div class="row" style="flex-wrap:wrap;margin-top:10px">${btns}</div></div>
     <div class="h2">${esc(t('aboutHow'))}</div>
     <div class="card" style="white-space:pre-line">${esc(t('aboutHowText'))}</div>
     <div class="h2">${esc(t('aboutAreas'))}</div>
-    <div class="card"><b>🚚 ${esc(t('aboutHand'))}</b><div class="mut sm">${esc(hand.join(' · '))}</div>
-      ${st.boxnow ? `<div class="sep" style="margin:10px 0"></div><b>📦 ${esc(t('aboutCourier'))}</b><div class="mut sm">${esc(cour.join(' · '))}</div>` : ''}</div>`;
+    <div class="card"><b>${esc(t('aboutHand'))}</b><div class="mut sm">${esc(hand.join(' · '))}</div>
+      ${st.boxnow ? `<div class="sep" style="margin:10px 0"></div><b>${esc(t('aboutCourier'))}</b><div class="mut sm">${esc(cour.join(' · '))}</div>` : ''}</div>`;
 }
 
 /* ------------------------------------------------------------------ custom */
 function viewCustom() {
   const rows = [...S.requests].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
   return `<section class="hero"><h2>${esc(t('customTitle'))}</h2><div class="mut">${esc(t('customSub'))}</div>
-      <div class="gap-s"></div><button class="btn pri" data-act="newreq">✏️ ${esc(t('newReq'))}</button></section>
+      <div class="gap-s"></div><button class="btn pri" data-act="newreq">${esc(t('newReq'))}</button></section>
     <div class="gap"></div>` +
     (rows.length ? rows.map((r) => `<button class="card prod" style="padding:14px" data-act="thread" data-id="${esc(r.id)}">
         <div class="row between"><b>${esc(r.title)}</b><span class="chip ${REQ_CHIP[r.status] || ''}">${esc(t('rq_' + r.status))}</span></div>
@@ -964,7 +1010,7 @@ function openLegal(kind) {
   sheet(`<div class="hd"><div class="ttl">${esc(t(kind))}</div><button class="xbtn" data-close>✕</button></div><div>${html}</div>
     <div class="gap"></div><button class="btn block" data-close>${esc(t('done'))}</button>`, { full: true });
 }
-const TERMS_V = '3';
+const TERMS_V = '4';
 const hasAgreed = () => !!localStorage.getItem('gewy:agreed') && localStorage.getItem('gewy:termsv') === TERMS_V;
 const ownBox = () => `<label class="check"><input type="checkbox" id="own"><span class="sm">${esc(t('ownIt'))}</span></label>`;
 const agreeBox = () => `<label class="check"><input type="checkbox" id="agree"${hasAgreed() ? ' checked' : ''}><span class="sm">${esc(t('agree'))} (<button type="button" class="linkbtn" data-act="legal" data-v="terms">${esc(t('terms'))}</button> · <button type="button" class="linkbtn" data-act="legal" data-v="privacy">${esc(t('privacy'))}</button>)</span></label>`;
@@ -1045,7 +1091,7 @@ function openNewRequest() {
 function openThread(id) {
   const s = sheet(`<div class="hd"><div class="ttl" id="tTitle"></div><span id="tChip"></span><button class="xbtn" data-close>✕</button></div>
     <div id="tInfo"></div><div class="chat" id="tChat"></div>
-    <div class="composer"><button class="iconbtn" data-a="att" aria-label="Photo">📷</button><input type="file" id="tF" accept="image/*" class="hide">
+    <div class="composer"><button class="iconbtn" data-a="att" aria-label="Photo">${icon('camera')}</button><input type="file" id="tF" accept="image/*" class="hide">
       <textarea id="tM" rows="1" placeholder="${esc(t('msgP'))}"></textarea><button class="btn pri" data-a="send">${esc(t('send'))}</button></div>`,
     { full: true, onClose: () => { un1(); S.threadRedraw = null; localStorage.setItem(seenKey(id), String(Date.now())); updateChrome(); renderMain(); } });
   let msgs = [];
@@ -1056,13 +1102,13 @@ function openThread(id) {
     $('#tTitle', s.el).textContent = r.title;
     $('#tChip', s.el).innerHTML = `<span class="chip ${REQ_CHIP[r.status] || ''}">${esc(t('rq_' + r.status))}</span>`;
     let h = `<div class="card"><div class="mut sm">${esc(t('details'))}</div><div style="white-space:pre-wrap">${esc(r.desc)}</div>
-      ${(r.colors || []).length ? `<div class="mut sm" style="margin-top:6px">🎨 ${esc(r.colors.join(', '))}</div>` : ''}
+      ${(r.colors || []).length ? `<div class="mut sm" style="margin-top:6px">${esc(r.colors.join(', '))}</div>` : ''}
       ${r.budget ? `<div class="mut sm" style="margin-top:6px">${esc(t('reqBudget'))}: ${esc(r.budget)}</div>` : ''}
       ${(r.refImages || []).length ? `<div class="thumbs">${r.refImages.map((u) => `<div class="thumb"><img src="${esc(u)}" data-zoom alt=""></div>`).join('')}</div>` : ''}</div>`;
     if (r.quote && r.status === 'quoted') {
       h += `<div class="card" style="border-color:var(--acc);margin-top:10px"><div class="row between"><span>${esc(t('quoteReady'))}</span><b class="mono" style="font-size:22px">${eur(r.quote.price)}</b></div>
         ${r.quote.note ? `<div class="mut sm" style="margin-top:4px">${esc(r.quote.note)}</div>` : ''}
-        <div class="gap-s"></div><button class="btn pri block" data-a="approve">✅ ${esc(t('approve'))} · ${eur(r.quote.price)}</button>
+        <div class="gap-s"></div><button class="btn pri block" data-a="approve">${esc(t('approve'))} · ${eur(r.quote.price)}</button>
         <p class="mut sm" style="margin:8px 0 0">${esc(t('quoteHint'))}</p></div>`;
     }
     $('#tInfo', s.el).innerHTML = h;
@@ -1101,7 +1147,7 @@ function openThread(id) {
     if (b.dataset.a === 'approve') {
       const r = getReq();
       s.close();
-      openCheckout({ items: [{ key: 'req' + id, pid: null, name: '✏️ ' + r.title, price: +r.quote.price, cost: 0, qty: 1, image: (r.refImages || [])[0] || '' }], requestId: id });
+      openCheckout({ items: [{ key: 'req' + id, pid: null, name: ' ' + r.title, price: +r.quote.price, cost: 0, qty: 1, image: (r.refImages || [])[0] || '' }], requestId: id });
     }
   });
   $('#tM', s.el).addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && window.innerWidth > 700) { e.preventDefault(); send(); } });
@@ -1109,10 +1155,10 @@ function openThread(id) {
 
 /* ----------------------------------------------------------- notifications */
 async function bell() {
-  if (B.pushEnabled('shop')) return toast('🔔 ' + t('notifyOn'));
-  if (!('Notification' in globalThis)) return sheet(`<div class="hd"><div class="ttl">🔔</div><button class="xbtn" data-close>✕</button></div><p>${esc(t('notifyIos'))}</p><button class="btn block" data-close>OK</button>`);
+  if (B.pushEnabled('shop')) return toast(' ' + t('notifyOn'));
+  if (!('Notification' in globalThis)) return sheet(`<div class="hd"><div class="ttl"></div><button class="xbtn" data-close>✕</button></div><p>${esc(t('notifyIos'))}</p><button class="btn block" data-close>OK</button>`);
   const r = await B.enablePush('shop');
-  if (r.ok) toast('🔔 ' + t('notifyThanks'));
+  if (r.ok) toast(' ' + t('notifyThanks'));
   else if (r.reason === 'denied') toast(t('notifyDenied'), 5000);
   else toast(t('notifyIos'), 6000);
   renderMain();
@@ -1145,7 +1191,7 @@ document.addEventListener('click', (e) => {
   const a = b.dataset.act;
   if (a === 'stab') { S.shopTab = b.dataset.v; renderMain(); return; }
   if (a === 'tab') { S.tab = b.dataset.tab; renderMain(true); scrollTo(0, 0); }
-  if (a === 'open') openProduct(b.dataset.id);
+  if (a === 'open') openProduct(b.dataset.id, b.querySelector('.ph'));
   if (a === 'settings') openMyNumbers();
   if (a === 'usePhone') { const i = document.getElementById(b.dataset.for); if (i) { i.value = b.dataset.n; refreshChips(b.dataset.for); } return; }
   if (a === 'addPhone') { const f = b.dataset.for; openAddPhone((n) => { const i = document.getElementById(f); if (i) { i.value = n; refreshChips(f); } }); return; }
@@ -1157,12 +1203,12 @@ document.addEventListener('click', (e) => {
   if (a === 'newreq') openNewRequest();
   if (a === 'legal') openLegal(b.dataset.v);
   if (a === 'rename') startOnboarding(['name']);
-  if (a === 'theme') { setTheme(getTheme() === 'light' ? 'dark' : 'light'); b.textContent = themeIcon(); }
+  if (a === 'theme') { setTheme(getTheme() === 'light' ? 'dark' : 'light'); b.innerHTML = themeIcon(); }
   if (a === 'thread') openThread(b.dataset.id);
   if (a === 'account') openAccount();
   if (a === 'copyTrack') { copy(b.dataset.v); toast('✓ ' + b.dataset.v); }
 });
-globalThis.addEventListener('gewy:push', (e) => toast('🔔 ' + [e.detail.title, e.detail.body].filter(Boolean).join(' — '), 6000));
+globalThis.addEventListener('gewy:push', (e) => toast(' ' + [e.detail.title, e.detail.body].filter(Boolean).join(' — '), 6000));
 
 /* ------------------------------------------------------------ welcome (first open) */
 const todayKey = () => new Date().toISOString().slice(0, 10);
@@ -1201,7 +1247,7 @@ function openBusy(message) {
   const s = sheet(`<div class="hd"><div class="ttl">${esc(t('busyTitle'))}</div><button class="xbtn" data-close>✕</button></div>
     <p class="mut">${esc(t('busyText'))}</p>
     <div class="card sm" style="white-space:pre-wrap">${esc(message)}</div><div class="gap-s"></div>
-    ${ph ? `<a class="btn pri block" target="_blank" rel="noopener" href="https://wa.me/${waNumber(ph)}?text=${encodeURIComponent(message)}">💬 ${esc(t('busyWA'))}</a><div class="gap-s"></div>` : ''}
+    ${ph ? `<a class="btn pri block" target="_blank" rel="noopener" href="https://wa.me/${waNumber(ph)}?text=${encodeURIComponent(message)}">${esc(t('busyWA'))}</a><div class="gap-s"></div>` : ''}
     <button class="btn block" data-a="copy">${esc(t('busyCopy'))}</button>`);
   s.el.addEventListener('click', (e) => { if (e.target.closest('[data-a=copy]')) { copy(message); toast('✓'); } });
 }
@@ -1296,7 +1342,7 @@ async function loadCatalog(force) {
     B.watch('broadcasts', (rows) => {
       rows.filter((r) => r.at >= started - 1500 && !sessionStorage.getItem('b:' + r.id)).forEach((r) => {
         sessionStorage.setItem('b:' + r.id, '1');
-        toast('🔔 ' + r.title + (r.body ? ' — ' + r.body : ''), 6000);
+        toast(' ' + r.title + (r.body ? ' — ' + r.body : ''), 6000);
         B.localNotify(r.title, r.body || '');
       });
     });
