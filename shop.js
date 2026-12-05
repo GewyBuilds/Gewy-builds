@@ -79,6 +79,7 @@ const DICT = {
     logout: 'Log out', loggedAs: 'Logged in as', verified: 'Email verified', notVerified: 'Email not verified yet', resend: 'Send the verification email again', verifySent: 'Verification email sent', accDone: 'Account created!',
     accNudge: 'Create a free account to keep your orders on any phone.', accNew: 'No account yet?', accHave: 'Already have an account?', typeEmail: 'Type your email first.',
     e_exists: 'This email already has an account. Try logging in.', e_email: 'Please enter a valid email.', e_weak: 'The password needs at least 6 characters.', e_bad: 'Wrong email or password.', e_many: 'Too many tries. Please wait a few minutes.', e_net: 'No connection. Please try again.', e_err: 'Something went wrong. Please try again.',
+    installStepsA: '1. Open this link in Chrome (not inside Viber or Instagram).\n2. Tap the three dots at the top right.\n3. Tap "Install app" or "Add to Home screen".\n4. Confirm.',
     maintT: "We're still building", maintB: 'The shop is not open yet. Please check back soon.', maintBtn: 'Check again',
     wzName: 'What is your name?', wzPhone: 'Which number can we reach you on?', wzPhoneHint: 'Choose one of your saved numbers, or add a new one (up to 3).', wzWhere: 'Where should it go?', wzReview: 'Review and confirm', wzStep: 'Step {n} of {m}', wzPickPhone: 'Choose or add a phone number first.', back: 'Back', close: 'Close',
     phoneBoxHint: 'Box Now will text your pickup code to this number.', phoneOk: 'I checked: this number is correct and can receive SMS.', phoneNeeded: 'Please confirm your phone number is correct.',
@@ -153,6 +154,7 @@ const DICT = {
     logout: 'Αποσύνδεση', loggedAs: 'Συνδεδεμένος ως', verified: 'Το email επιβεβαιώθηκε', notVerified: 'Το email δεν έχει επιβεβαιωθεί ακόμα', resend: 'Αποστολή ξανά του email επιβεβαίωσης', verifySent: 'Το email επιβεβαίωσης στάλθηκε', accDone: 'Ο λογαριασμός δημιουργήθηκε!',
     accNudge: 'Φτιάξε δωρεάν λογαριασμό για να βλέπεις τις παραγγελίες σου από οποιοδήποτε κινητό.', accNew: 'Δεν έχεις λογαριασμό;', accHave: 'Έχεις ήδη λογαριασμό;', typeEmail: 'Γράψε πρώτα το email σου.',
     e_exists: 'Αυτό το email έχει ήδη λογαριασμό. Δοκίμασε σύνδεση.', e_email: 'Γράψε ένα έγκυρο email.', e_weak: 'Ο κωδικός θέλει τουλάχιστον 6 χαρακτήρες.', e_bad: 'Λάθος email ή κωδικός.', e_many: 'Πολλές προσπάθειες. Περίμενε λίγα λεπτά.', e_net: 'Δεν υπάρχει σύνδεση. Δοκίμασε ξανά.', e_err: 'Κάτι πήγε στραβά. Δοκίμασε ξανά.',
+    installStepsA: '1. Άνοιξε αυτόν τον σύνδεσμο στο Chrome (όχι μέσα από Viber ή Instagram).\n2. Πάτα τις τρεις τελείες πάνω δεξιά.\n3. Πάτα «Εγκατάσταση εφαρμογής» ή «Προσθήκη στην αρχική οθόνη».\n4. Επιβεβαίωσε.',
     maintT: 'Χτίζουμε ακόμα το κατάστημα', maintB: 'Το κατάστημα δεν έχει ανοίξει ακόμα. Ξαναμπές σύντομα.', maintBtn: 'Έλεγχος ξανά',
     wzName: 'Πώς σε λένε;', wzPhone: 'Σε ποιο νούμερο μπορούμε να σε βρούμε;', wzPhoneHint: 'Διάλεξε ένα από τα αποθηκευμένα νούμερα ή πρόσθεσε νέο (έως 3).', wzWhere: 'Πού να πάει;', wzReview: 'Έλεγχος και επιβεβαίωση', wzStep: 'Βήμα {n} από {m}', wzPickPhone: 'Διάλεξε ή πρόσθεσε πρώτα ένα τηλέφωνο.', back: 'Πίσω', close: 'Κλείσιμο',
     phoneBoxHint: 'Το Box Now θα στείλει τον κωδικό παραλαβής με SMS σε αυτό το νούμερο.', phoneOk: 'Το έλεγξα: το νούμερο είναι σωστό και δέχεται SMS.', phoneNeeded: 'Επιβεβαίωσε ότι το τηλέφωνό σου είναι σωστό.',
@@ -341,6 +343,7 @@ function installBtn() {
   if (isStandalone()) return '';
   if (S.installEvt) return `<button class="btn pri sm" data-act="install">${esc(t('install'))}</button>`;
   if (isIOS()) return `<button class="btn pri sm" data-act="iosInstall">${esc(t('install'))}</button>`;
+  if (/Android|Mobile/i.test(navigator.userAgent || '')) return `<button class="btn pri sm" data-act="manualInstall">${esc(t('install'))}</button>`;
   return '';
 }
 
@@ -1220,6 +1223,7 @@ document.addEventListener('click', (e) => {
   if (a === 'cart') openCart();
   if (a === 'bell') bell();
   if (a === 'install') installApp();
+  if (a === 'manualInstall') sheet(`<div class="hd"><div class="ttl">${esc(t('installTitle'))}</div><button class="xbtn" data-close>✕</button></div><p style="white-space:pre-wrap">${esc(t('installStepsA'))}</p><button class="btn block" data-close>OK</button>`);
   if (a === 'iosInstall') sheet(`<div class="hd"><div class="ttl">${esc(t('installTitle'))}</div><button class="xbtn" data-close>✕</button></div><p style="white-space:pre-wrap">${esc(t('installSteps'))}</p><button class="btn block" data-close>OK</button>`);
   if (a === 'lang') { lang = lang === 'el' ? 'en' : 'el'; localStorage.setItem('gewy:lang', lang); shell(); }
   if (a === 'newreq') openNewRequest();
