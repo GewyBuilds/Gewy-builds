@@ -62,6 +62,7 @@ function viewHome() {
   const tile = (v, ico, tt, st, bd) => `<button class="tile" data-act="go" data-v="${v}">${bd ? `<span class="bd">${bd}</span>` : ''}<span class="ic">${icon(ico, 26)}</span><span><div class="tt">${tt}</div><div class="st">${st}</div></span></button>`;
   frame('', `<div class="gap"></div>
     ${pushNudge()}${verifyNudge()}
+    <div class="card" style="display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:12px"><div><div class="tt" style="font-weight:700">Shop status</div><div class="mut sm">${S.settings.maintenance ? 'Closed: customers see "still building".' : 'Open: customers can order.'}</div></div><button class="btn ${S.settings.maintenance ? 'pri' : ''}" data-act="maint" style="white-space:nowrap">${S.settings.maintenance ? 'Open shop' : 'Close shop'}</button></div>
     <div class="tiles">
       ${tile('products', 'grid', 'PRODUCTS', `${S.products.filter((p) => p.published !== false).length} live`, 0)}
       ${tile('filaments', 'layers', 'FILAMENTS', filStatus(), 0)}
@@ -1107,6 +1108,13 @@ document.addEventListener('click', async (e) => {
       b.disabled = true;
       try { await B.adminLogin($('#lE').value.trim(), $('#lP').value); }
       catch (err) { toast('Sign-in failed. Check email and password.'); b.disabled = false; }
+    }
+    if (a === 'maint') {
+      const on = !S.settings.maintenance;
+      if (on && !confirm('Close the shop? Customers will only see "still building" until you open it again.')) return;
+      b.disabled = true;
+      B.set('settings', 'shop', { maintenance: on, updatedAt: Date.now() }).then(() => toast(on ? 'Shop closed' : 'Shop is open')).catch(() => { b.disabled = false; toast('Could not change it. Try again.'); });
+      return;
     }
     if (a === 'home') { S.view = 'home'; render(); }
     if (a === 'go') { S.view = b.dataset.v; render(); scrollTo(0, 0); }

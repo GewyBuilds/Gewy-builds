@@ -79,6 +79,7 @@ const DICT = {
     logout: 'Log out', loggedAs: 'Logged in as', verified: 'Email verified', notVerified: 'Email not verified yet', resend: 'Send the verification email again', verifySent: 'Verification email sent', accDone: 'Account created!',
     accNudge: 'Create a free account to keep your orders on any phone.', accNew: 'No account yet?', accHave: 'Already have an account?', typeEmail: 'Type your email first.',
     e_exists: 'This email already has an account. Try logging in.', e_email: 'Please enter a valid email.', e_weak: 'The password needs at least 6 characters.', e_bad: 'Wrong email or password.', e_many: 'Too many tries. Please wait a few minutes.', e_net: 'No connection. Please try again.', e_err: 'Something went wrong. Please try again.',
+    maintT: "We're still building", maintB: 'The shop is not open yet. Please check back soon.', maintBtn: 'Check again',
     wzName: 'What is your name?', wzPhone: 'Which number can we reach you on?', wzPhoneHint: 'Choose one of your saved numbers, or add a new one (up to 3).', wzWhere: 'Where should it go?', wzReview: 'Review and confirm', wzStep: 'Step {n} of {m}', wzPickPhone: 'Choose or add a phone number first.', back: 'Back', close: 'Close',
     phoneBoxHint: 'Box Now will text your pickup code to this number.', phoneOk: 'I checked: this number is correct and can receive SMS.', phoneNeeded: 'Please confirm your phone number is correct.',
     waOrder: 'Send order on WhatsApp', msgUs: 'Message us about this order', tracking: 'Tracking number', track: 'Track parcel', copyNo: 'Copy', boxCode: 'Box Now will text the pickup code to {p} when your parcel is in the locker.',
@@ -152,6 +153,7 @@ const DICT = {
     logout: 'Αποσύνδεση', loggedAs: 'Συνδεδεμένος ως', verified: 'Το email επιβεβαιώθηκε', notVerified: 'Το email δεν έχει επιβεβαιωθεί ακόμα', resend: 'Αποστολή ξανά του email επιβεβαίωσης', verifySent: 'Το email επιβεβαίωσης στάλθηκε', accDone: 'Ο λογαριασμός δημιουργήθηκε!',
     accNudge: 'Φτιάξε δωρεάν λογαριασμό για να βλέπεις τις παραγγελίες σου από οποιοδήποτε κινητό.', accNew: 'Δεν έχεις λογαριασμό;', accHave: 'Έχεις ήδη λογαριασμό;', typeEmail: 'Γράψε πρώτα το email σου.',
     e_exists: 'Αυτό το email έχει ήδη λογαριασμό. Δοκίμασε σύνδεση.', e_email: 'Γράψε ένα έγκυρο email.', e_weak: 'Ο κωδικός θέλει τουλάχιστον 6 χαρακτήρες.', e_bad: 'Λάθος email ή κωδικός.', e_many: 'Πολλές προσπάθειες. Περίμενε λίγα λεπτά.', e_net: 'Δεν υπάρχει σύνδεση. Δοκίμασε ξανά.', e_err: 'Κάτι πήγε στραβά. Δοκίμασε ξανά.',
+    maintT: 'Χτίζουμε ακόμα το κατάστημα', maintB: 'Το κατάστημα δεν έχει ανοίξει ακόμα. Ξαναμπές σύντομα.', maintBtn: 'Έλεγχος ξανά',
     wzName: 'Πώς σε λένε;', wzPhone: 'Σε ποιο νούμερο μπορούμε να σε βρούμε;', wzPhoneHint: 'Διάλεξε ένα από τα αποθηκευμένα νούμερα ή πρόσθεσε νέο (έως 3).', wzWhere: 'Πού να πάει;', wzReview: 'Έλεγχος και επιβεβαίωση', wzStep: 'Βήμα {n} από {m}', wzPickPhone: 'Διάλεξε ή πρόσθεσε πρώτα ένα τηλέφωνο.', back: 'Πίσω', close: 'Κλείσιμο',
     phoneBoxHint: 'Το Box Now θα στείλει τον κωδικό παραλαβής με SMS σε αυτό το νούμερο.', phoneOk: 'Το έλεγξα: το νούμερο είναι σωστό και δέχεται SMS.', phoneNeeded: 'Επιβεβαίωσε ότι το τηλέφωνό σου είναι σωστό.',
     waOrder: 'Αποστολή παραγγελίας στο WhatsApp', msgUs: 'Μήνυμα για αυτή την παραγγελία', tracking: 'Αριθμός αποστολής', track: 'Παρακολούθηση δέματος', copyNo: 'Αντιγραφή', boxCode: 'Το Box Now θα στείλει τον κωδικό παραλαβής στο {p} όταν το δέμα φτάσει στο locker.',
@@ -188,6 +190,12 @@ const phoneChips = (forId, cur) => {
   return `<div class="chips" data-phones="${forId}" style="margin-bottom:8px">${a.map((n) => `<button type="button" class="pill${n === cur ? ' on' : ''}" data-act="usePhone" data-for="${forId}" data-n="${esc(n)}">${esc(n)}</button>`).join('')}${a.length < 3 ? `<button type="button" class="pill" data-act="addPhone" data-for="${forId}">＋ ${esc(t('addNumber'))}</button>` : ''}</div>`;
 };
 const refreshChips = (forId) => { const el = document.querySelector(`[data-phones="${forId}"]`), inp = document.getElementById(forId); if (el && inp) el.outerHTML = phoneChips(forId, inp.value.trim()); };
+// The number to pre-select: the last used one if it is saved (an old typed one is saved first, up to 3).
+function curPhone() {
+  const prof = profile(), ph = getPhones();
+  if (prof.phone && validPhone(prof.phone) && !ph.includes(prof.phone) && ph.length < 3) { ph.push(prof.phone); setPhones(ph); }
+  return getPhones().includes(prof.phone) ? prof.phone : (getPhones()[0] || '');
+}
 function openAddPhone(done) {
   const s = sheet(`<div class="hd"><div class="ttl">${esc(t('addNumber'))}</div><button class="xbtn" data-close>✕</button></div><div id="apB"></div>`);
   const step1 = (v) => {
@@ -287,7 +295,21 @@ function bumpCart() {
   try { navigator.vibrate && navigator.vibrate(8); } catch { /* ignore */ }
 }
 
+// Maintenance mode: the admin can close the shop. Everything is covered by one screen, installed copies included.
+function applyMaint() {
+  const on = !!(S.settings && S.settings.maintenance);
+  try { localStorage.setItem('gewy:maint', on ? '1' : '0'); } catch (e) { /* ignore */ }
+  let el = document.getElementById('maint');
+  if (!on) { if (el) { el.remove(); document.documentElement.classList.remove('maint-on'); } return; }
+  document.documentElement.classList.add('maint-on');
+  if (el) return;
+  el = document.createElement('div'); el.id = 'maint'; el.setAttribute('role', 'alert');
+  el.innerHTML = `<div class="mt-box"><div class="mt-ic">${icon('gear', 30)}</div><div class="logo" style="justify-content:center">GEWY BUILDS</div><h1>${esc(t('maintT'))}</h1><p>${esc(t('maintB'))}</p><button class="btn pri" id="maintBtn">${esc(t('maintBtn'))}</button></div>`;
+  document.body.appendChild(el);
+  document.getElementById('maintBtn').addEventListener('click', () => location.reload());
+}
 function updateChrome() {
+  applyMaint();
   syncCart();
   const n = cartCount();
   const d = $('#cartDot');
@@ -533,7 +555,7 @@ function openPreorder(p, o) {
     <div class="two"><label class="f"><span>${esc(t('qty'))}</span><input class="in" id="pQ" type="number" min="1" max="20" value="1" inputmode="numeric"></label>
     <label class="f"><span>${esc(t('area'))} *</span><select class="in" id="pA">${areaOpts(allAreas(), prof.area)}</select></label></div>
     <label class="f"><span>${esc(t('yourName'))}</span><input class="in" id="pN" value="${esc(prof.name || '')}"></label>
-    ${phoneChips('pP', prof.phone || '')}<label class="f"><span>${esc(t('phone'))}</span><input class="in" id="pP" type="tel" value="${esc(prof.phone || '')}"></label>
+    <div class="h2">${esc(t('phone'))} *</div><input type="hidden" id="pP" value="${esc(curPhone())}">${phoneChips('pP', curPhone())}
     <label class="f"><span>${esc(t('note'))}</span><input class="in" id="pM"></label>
     ${agreeBox()}
     <div class="gap"></div><button class="btn pri block" data-a="send">${esc(t('preorder'))}</button>`);
@@ -548,8 +570,8 @@ function openPreorder(p, o) {
     if (reqToday() >= MAX_REQ_DAY) return toast(t('reqLimit', { n: MAX_REQ_DAY }), 4500);
     if (!area) return toast(t('areaNeeded'));
     if (!$('#agree', s.el).checked) return toast(t('agreeNeeded'));
-    if (!name || !phone) return toast(t('fillRequired'));
-      if (!validPhone(phone)) return toast(t('phoneBad'), 5000);
+    if (!name) return toast(t('fillRequired'));
+    if (!validPhone(phone)) return toast(t('wzPickPhone'), 5000);
     b.disabled = true;
     try {
       const now = Date.now();
@@ -559,7 +581,7 @@ function openPreorder(p, o) {
         desc: `${t('preorder')}: ${label}\n${t('qty')}: ${q}${note ? '\n' + note : ''}`, budget: '', refImages: img ? [img] : [],
         status: 'new', quote: null, createdAt: now, updatedAt: now, lastFrom: 'customer', kind: 'preorder', pid: p.id, option: (o ? o.name : '').slice(0, 60),
       });
-      localStorage.setItem('gewy:profile', JSON.stringify({ ...prof, name, phone, area }));
+      localStorage.setItem('gewy:profile', JSON.stringify({ ...profile(), name, phone, area }));
       localStorage.setItem(seenKey(id), String(now));
       B.bumpStage(4); B.touchDevice({ visit: false, area });
       s.close(); toast('✓ ' + t('preorderSent'));
@@ -1035,7 +1057,7 @@ function openNewRequest() {
     <div class="thumbs" id="rTh"><button class="addimg" data-a="pick">＋</button></div>
     <input type="file" id="rF" accept="image/*" multiple class="hide">
     <label class="f"><span>${esc(t('yourName'))}</span><input class="in" id="rN" value="${esc(prof.name || '')}"></label>
-    ${phoneChips('rP', prof.phone || '')}<label class="f"><span>${esc(t('phone'))}</span><input class="in" id="rP" type="tel" value="${esc(prof.phone || '')}"></label>
+    <div class="h2">${esc(t('phone'))} *</div><input type="hidden" id="rP" value="${esc(curPhone())}">${phoneChips('rP', curPhone())}
     ${ownBox()}
     ${agreeBox()}
     <div class="gap"></div><button class="btn pri block" data-a="send">${esc(t('sendReq'))}</button>`);
@@ -1067,15 +1089,15 @@ function openNewRequest() {
       if (!colors.length) return toast(t('colorsNeeded'));
       if (!$('#own', s.el).checked) return toast(t('ownNeeded'));
       if (!$('#agree', s.el).checked) return toast(t('agreeNeeded'));
-      if (!name || !phone) return toast(t('fillRequired'));
-      if (!validPhone(phone)) return toast(t('phoneBad'), 5000);
+      if (!name) return toast(t('fillRequired'));
+      if (!validPhone(phone)) return toast(t('wzPickPhone'), 5000);
       b.disabled = true; b.textContent = t('sending');
       try {
         const refImages = [];
         for (const f of files) refImages.push(await B.uploadImage(f, 'requests/' + B.uid()));
         const now = Date.now();
         const id = await B.add('requests', { ownerUid: B.uid(), name, phone, area, title, desc, colors, budget: $('#rB', s.el).value.trim(), refImages, status: 'new', quote: null, createdAt: now, updatedAt: now, lastFrom: 'customer' });
-        localStorage.setItem('gewy:profile', JSON.stringify({ ...prof, name, phone, area }));
+        localStorage.setItem('gewy:profile', JSON.stringify({ ...profile(), name, phone, area }));
         localStorage.setItem(seenKey(id), String(now));
         B.bumpStage(4);
         s.close(); toast('✓ ' + t('sent'));
