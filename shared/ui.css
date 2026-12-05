@@ -414,3 +414,10 @@ label.f>span{font-family:var(--sans);text-transform:none;letter-spacing:0;font-s
 .top .wrap{gap:4px;padding:0 12px}
 .logo{letter-spacing:.05em;font-size:12.5px;flex:0 1 auto}
 .logo span{text-overflow:clip}
+
+/* maintenance screen */
+#maint{position:fixed;inset:0;z-index:9999;background:var(--bg);display:grid;place-items:center;padding:24px;text-align:center}
+#maint .mt-box{max-width:360px}
+#maint .mt-ic{width:64px;height:64px;border-radius:16px;border:1px solid var(--line);background:var(--bg2);display:grid;place-items:center;margin:0 auto 16px;color:var(--acc)}
+#maint h1{font-size:22px;letter-spacing:-.02em;margin:14px 0 8px}
+#maint p{color:var(--mut);line-height:1.5;margin:0 0 18px}
