@@ -304,7 +304,7 @@ function applyMaint() {
   document.documentElement.classList.add('maint-on');
   if (el) return;
   el = document.createElement('div'); el.id = 'maint'; el.setAttribute('role', 'alert');
-  el.innerHTML = `<div class="mt-box"><div class="mt-ic">${icon('gear', 30)}</div><div class="logo" style="justify-content:center">GEWY BUILDS</div><h1>${esc(t('maintT'))}</h1><p>${esc(t('maintB'))}</p><button class="btn pri" id="maintBtn">${esc(t('maintBtn'))}</button></div>`;
+  el.innerHTML = `<div class="mt-box"><div class="mt-ic">${icon('gear', 30)}</div><div class="logo" style="justify-content:center">GEWY BUILDS</div><h1>${esc(t('maintT'))}</h1><p>${esc(t('maintB'))}</p><div id="maintInst" style="margin-bottom:10px">${installBtn()}</div><button class="btn" id="maintBtn">${esc(t('maintBtn'))}</button></div>`;
   document.body.appendChild(el);
   document.getElementById('maintBtn').addEventListener('click', () => location.reload());
 }
@@ -1193,7 +1193,7 @@ async function installApp() {
   S.installEvt = null;
   renderMain();
 }
-globalThis.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); S.installEvt = e; if (S.tab === 'shop') renderMain(); });
+globalThis.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); S.installEvt = e; const mi = document.getElementById('maintInst'); if (mi) mi.innerHTML = installBtn(); if (S.tab === 'shop') renderMain(); });
 globalThis.addEventListener('appinstalled', () => { S.installEvt = null; toast('✓ ' + t('installDone')); B.touchDevice({ installed: true, visit: false }); renderMain(); });
 
 /* ------------------------------------------------------------------ events */
